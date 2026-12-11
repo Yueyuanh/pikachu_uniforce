@@ -1,0 +1,14 @@
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+logs/
+inputs/
+.warp_cache/
+*.pt
+*.onnx
+*.mp4
+*.npz
+wandb/
+MUJOCO_LOG.TXT

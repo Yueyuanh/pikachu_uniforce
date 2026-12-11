@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "Mjlab-Velocity-Flat-Pikachu-V035-Biped-Walk",
+  "task_key": "pikachu-v035-velocity-flat-walk",
+  "promotion": "E05-R02-26-10-29/promotion.json",
+  "checkpoint": "E05-R02-26-10-29/model_4999.pt",
+  "checkpoint_sha256": "replace-with-64-lowercase-hex-digits",
+  "model_tag": "model/pikachu-v035-velocity-flat-walk/E05-R02-26-10-29",
+  "status": "simulation-candidate",
+  "selection_reason": "replace-with-frozen-protocol-result-and-guardrail-summary",
+  "updated_at": "2026-10-29T00:00:00+08:00"
+}

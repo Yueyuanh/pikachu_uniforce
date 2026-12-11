@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task_id": "Mjlab-Velocity-Flat-Pikachu-V035-Biped-Walk",
+  "task_key": "pikachu-v035-velocity-flat-walk",
+  "source_run": "logs/rsl_rl/pikachu_v035/velocity-flat/arm-pose-fix/4-full/E05-R02-26-10-29",
+  "checkpoint": "model_4999.pt",
+  "checkpoint_sha256": "replace-with-64-lowercase-hex-digits",
+  "training_commit": "replace-with-40-lowercase-hex-digits",
+  "training_branch": "exp/pikachu-v035-walk-e05-arm-pose-20261029",
+  "run_tag": "run/pikachu-v035-velocity-flat-walk/E05-R02-26-10-29",
+  "config_sha256": {
+    "agent.yaml": "replace-with-64-lowercase-hex-digits",
+    "env.yaml": "replace-with-64-lowercase-hex-digits"
+  },
+  "evaluation_protocol": "replace-with-version-or-manifest-sha256",
+  "primary_metric": {
+    "name": "replace-with-metric-name",
+    "value": 0.0,
+    "direction": "higher-is-better",
+    "incumbent_value": 0.0
+  },
+  "guardrails": [],
+  "incumbent": {
+    "promotion": null,
+    "checkpoint_sha256": null,
+    "decision": "first-qualified-candidate"
+  },
+  "status": "simulation-candidate",
+  "admission": "replace-with-full-run-qualified-or-exception",
+  "gate_exceptions": [],
+  "artifacts": [],
+  "follow_up": [],
+  "promoted_by": "replace-with-person-or-agent",
+  "promoted_at": "2026-10-29T00:00:00+08:00"
+}
