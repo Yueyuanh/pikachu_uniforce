@@ -46,3 +46,7 @@
 依赖裁剪约 25 MB；保留核心仿真/PPO、V038 资产和父任务配置，移除自动扫描其他任务及无关旧手臂动作的自动导入。父权重与有效 YAML 复制至忽略入库的 inputs。
 
 首轮 GPU reset 检查发现 PyTorch inference buffer 作用域问题，已将相关检查和评估运行保持在同一 inference 作用域，保留初次失败日志。后台监督实现与训练验证继续记录于 logs/operations。
+
+实施检查补充：双足 actor/critic 为 87/99，四足为 83/103。两个父模型严格加载后均完成 1 与 4 环境 GPU 检查。四足 16 环境 × 10 更新的临时 smoke 完成 train/save。名义 CPU GMO + 接触约束投影单环境输出为有限值。720p/50 FPS 录像管线完成四个初始诊断 case，ffprobe 验证通过；该早期录像先于世界方向及独立 oracle 目标冻结，仅用于管线验证。
+
+Codex CLI 非交互连接探针完成，正常返回 turn.completed；服务开启 linger，后台运行脱离编辑器。未计算文件摘要，未改源仓库。规范初始化 commit 为 1d30585；首个框架实现 commit 为 6c90357；后续修复保持追加提交。
