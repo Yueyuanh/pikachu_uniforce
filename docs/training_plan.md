@@ -1,6 +1,6 @@
 # Pikachu 外力跟随与局部柔顺训练计划
 
-日期：2026-12-11。版本：方案 v0.1。状态：待实现、待仿真验证。
+日期：2026-12-11。版本：方案 v0.2。状态：能力 A 初始实现已进入独立工程的后台 pilot 流程；训练结果待验收。
 
 ## 1. 想让机器人学会什么
 
@@ -283,21 +283,21 @@ oracle 力只用于目标、监督和 critic；学生 actor 的力输入来自�
 
 ## 11. 工程拆分和产物
 
-本次仅创建文档。后续训练源码建议放 `mjlab_pikachu/src/mjlab/tasks/interaction/`，模块分为交互事件、接触估计/GMO/投影/TCN、有界参考、条件低层、奖励/指标和 runner。全部为拟议模块，当前目录尚未创建。
+按用户后续明确要求，训练源码位于本独立工程 `src/pikachu_uniforce/`，裁剪后的框架位于 `src/mjlab/`。能力 A 已实现交互事件、GMO/接触投影/TCN、导纳、训练、评估与后台监督。能力 B 的条件低层和高层残差仍待实现。
 
 运行产物继续使用主题规范的目录，示意：
 
 ```text
-mjlab_pikachu/logs/rsl_rl/pikachu_v038/interaction-flat/
+uniforce/pikachu_uniforce/logs/rsl_rl/pikachu_v038/interaction-flat/
   force-follow-crawl-e01/3-pilot/E01-R01-<启动日期>/
     config/ checkpoints/ tensorboard/ metrics/ evaluation/ report/ README.md
 ```
 
 受力样本数据集放对应数据采集 run 内，保留采样配置、训练/验证/测试划分清单与父策略来源。估计器身份和控制器身份分别记录。W&B 独立 project 建议 `pikachu-uniforce-v038`，tags 含姿态、能力、估计器、模式和实验号。
 
-训练资源以实施仓库当前规范为准：本次读取的 `mjlab_pikachu/spec/training-environment.md` 给出 pilot 默认本机 RTX 4060、2048 环境 × 3000 更新，full 默认服务器 4096 环境 × 50000 更新。先测 GMO/QP 的吞吐与显存；需要调整预算时写明理由。监督估计器按留出集早停，不套用 PPO 的更新预算。时间排期以实测 steps/s 计算，当前不给未经测量的小时数。
+训练资源以实施仓库当前规范为准：来源仓库的 `mjlab_pikachu/spec/training-environment.md` 给出 pilot 默认本机 RTX 4060、2048 环境 × 3000 更新，full 默认服务器 4096 环境 × 50000 更新。先测 GMO/QP 的吞吐与显存；需要调整预算时写明理由。监督估计器按留出集早停，不套用 PPO 的更新预算。时间排期以实测 steps/s 计算，当前不给未经测量的小时数。
 
-代码实现阶段只添加与动力学符号、接触顺序、外力清零、因果历史、模式切换和输出边界相关的目标测试。训练 CLI 和新 Task ID 就绪后从 `--help` 固定命令；此处不提供尚不可执行的训练命令。
+能力 A 入口与已核实的运行命令见 [后台运行说明](operations.md)。目标测试覆盖导纳、坐标、父任务契约、失败捕获及阶段恢复，GPU 检查覆盖严格加载、部分 reset 与外力清零。
 
 正式候选的日志、固定速度回归、抗扰、视频、模型准入流程分别引用项目主题规范。本项目额外的力跟随协议与抗扰协议各自记录期望行为：follow 允许有目的地移动，hold 检查保持与恢复。新增协议实现在 evaluator 中，保存原始时序及全部失败 case。
 
