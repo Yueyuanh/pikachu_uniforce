@@ -1,0 +1,30 @@
+<div class="sw-left-stack">
+<section class="sw-safety-monitor" aria-label="安全读数与阈值监看" hidden>
+  <header><b>安全读数与阈值</b><button data-safety-close aria-label="关闭安全监看">×</button></header>
+  <div data-safety-status role="status"></div>
+  <div class="sw-safety-stages" data-safety-stages></div>
+  <div class="sw-safety-columns"><span>检测项 · 单位</span><span>当前</span><span>预警 / 连续 / 严重</span></div>
+  <div data-safety-rows></div>
+  <div class="sw-safety-note" data-safety-reason></div>
+</section>
+<section class="sw-fsm-monitor" aria-label="状态机实时视图" hidden>
+  <header><b>状态机 · FSM 实时流向</b><button data-fsm-close aria-label="关闭状态机悬浮窗">×</button></header>
+  <div data-fsm-body></div>
+</section>
+<section class="sw-hud" aria-label="键盘与实时状态">
+  <header><b>键盘与实时状态</b><button data-hints-close aria-label="关闭提示面板" title="关闭提示面板">×</button></header>
+  <div class="sw-hud-drive">
+    <div class="sw-keyboard" aria-label="按住控制运动">
+      <div><button data-key="KeyQ" aria-label="左转 Q">Q</button><button data-key="KeyE" aria-label="右转 E">E</button></div>
+      <div><button data-key="KeyW" aria-label="前进 W">W</button></div>
+      <div><button data-key="KeyA" aria-label="左移 A">A</button><button data-key="KeyS" aria-label="后退 S">S</button><button data-key="KeyD" aria-label="右移 D">D</button></div>
+    </div>
+    <div class="sw-hud-readout"><b>移动 / 转向</b><div data-readout="xy">vx +0.00 · vy +0.00 m/s</div><div data-readout="yaw">wz +0.00 rad/s</div><small>按住移动 · 松开回零</small></div>
+  </div>
+  <div class="sw-shortcuts"><span><kbd>F</kbd><span data-readout="posture">等待姿态</span></span><span><kbd>Z</kbd> 显示 / 隐藏界面</span><span><kbd>R</kbd> 重置</span></div>
+  <div class="sw-hud-note">W+A / W+D 可组合 · 相反方向互相抵消</div>
+  <div class="sw-alert" role="status" data-alert hidden></div>
+</section>
+</div>
+
+<button class="sw-hints-open" data-hints-open hidden>显示界面 <kbd>Z</kbd></button>

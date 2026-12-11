@@ -1,0 +1,176 @@
+<mujoco model="pikachu_v038">
+    <include file="scene.xml" />
+    <compiler angle="radian" meshdir="../meshes" />
+    <size njmax="500" nconmax="100" />
+    <asset>
+        <mesh name="base_link" file="base_link.STL" />
+        <mesh name="left_arm_pitch_link" file="left_arm_pitch_link.STL" />
+        <mesh name="left_arm_roll_link" file="left_arm_roll_link.STL" />
+        <mesh name="left_arm_yaw_link" file="left_arm_yaw_link.STL" />
+        <mesh name="left_elbow_link" file="left_elbow_link.STL" />
+        <mesh name="right_arm_pitch_link" file="right_arm_pitch_link.STL" />
+        <mesh name="right_arm_roll_link" file="right_arm_roll_link.STL" />
+        <mesh name="right_arm_yaw_link" file="right_arm_yaw_link.STL" />
+        <mesh name="right_elbow_link" file="right_elbow_link.STL" />
+        <mesh name="left_hip_pitch_link" file="left_hip_pitch_link.STL" />
+        <mesh name="left_hip_roll_link" file="left_hip_roll_link.STL" />
+        <mesh name="left_hip_yaw_link" file="left_hip_yaw_link.STL" />
+        <mesh name="left_knee_link" file="left_knee_link.STL" />
+        <mesh name="left_ankle_link" file="left_ankle_link.STL" />
+        <mesh name="right_hip_pitch_link" file="right_hip_pitch_link.STL" />
+        <mesh name="right_hip_roll_link" file="right_hip_roll_link.STL" />
+        <mesh name="right_hip_yaw_link" file="right_hip_yaw_link.STL" />
+        <mesh name="right_knee_link" file="right_knee_link.STL" />
+        <mesh name="right_ankle_link" file="right_ankle_link.STL" />
+        <mesh name="head_pitch_link" file="head_pitch_link.STL" />
+        <mesh name="head_roll_link" file="head_roll_link.STL" />
+        <mesh name="head_yaw_link" file="head_yaw_link.STL" />
+        <mesh name="tail_pitch_link" file="tail_pitch_link.STL" />
+        <mesh name="tail_yaw_link" file="tail_yaw_link.STL" />
+    </asset>
+    <worldbody>
+        <body name="base_link" pos="0 0 0">
+            <inertial pos="-0.000727209 -0.00522785 0.102948" quat="0.907813 -0.124266 0.174415 -0.360573" mass="2.17449" diaginertia="0.0209387 0.0197758 0.00649551" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="base_link" />
+            <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="base_link" />
+            <body name="left_arm_pitch_link" pos="0.065 0.09205 0.166">
+                <inertial pos="0.00265295 -0.00734392 0.00100691" quat="0.554471 0.554471 -0.438819 0.438819" mass="0.42352" diaginertia="0.000172361 0.000127639 0.00012" />
+                <joint name="left_arm_pitch_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-2.35619 2.35619" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_pitch_link" />
+                <body name="left_arm_roll_link" pos="0 0 0">
+                    <inertial pos="-0.00212532 0.0339296 -3.62703e-07" quat="0.587938 0.392847 -0.587938 0.392847" mass="0.34457" diaginertia="0.00037 0.000288284 0.000231716" />
+                    <joint name="left_arm_roll_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_roll_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_roll_link" />
+                    <body name="left_arm_yaw_link" pos="0 0.111 0">
+                        <inertial pos="0.00308182 -0.0051475 0.000797431" quat="0.5 0.5 -0.5 0.5" mass="0.39313" diaginertia="0.00013 0.0001 0.0001" />
+                        <joint name="left_arm_yaw_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-2.35619 2.35619" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_yaw_link" />
+                        <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_arm_yaw_link" />
+                        <body name="left_elbow_link" pos="0 0 0">
+                            <inertial pos="-0.000326972 0.0487053 -4.56016e-09" quat="0.5 0.5 -0.5 0.5" mass="0.25137" diaginertia="0.00039 0.00028 0.00017" />
+                            <joint name="left_elbow_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_elbow_link" />
+                            <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_elbow_link" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="right_arm_pitch_link" pos="0.065 -0.09205 0.166">
+                <inertial pos="0.00265296 0.00734391 0.00100689" quat="0.567843 0.567843 -0.421372 0.421372" mass="0.42352" diaginertia="0.000243028 0.000206972 0.00019" />
+                <joint name="right_arm_pitch_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-2.35619 2.35619" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_pitch_link" />
+                <body name="right_arm_roll_link" pos="0 0 0">
+                    <inertial pos="-0.000674179 -0.0369342 -3.21322e-07" quat="0.392847 0.587938 -0.392847 0.587938" mass="0.34457" diaginertia="0.00037 0.000288284 0.000231716" />
+                    <joint name="right_arm_roll_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_roll_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_roll_link" />
+                    <body name="right_arm_yaw_link" pos="0 -0.111 0">
+                        <inertial pos="0.00308181 0.00514751 0.000797429" quat="0.5 0.5 -0.5 0.5" mass="0.39313" diaginertia="0.0002 0.00018 0.00017" />
+                        <joint name="right_arm_yaw_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-2.35619 2.35619" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_yaw_link" />
+                        <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_arm_yaw_link" />
+                        <body name="right_elbow_link" pos="0 0 0">
+                            <inertial pos="-0.00033 -0.04871 0" quat="0.5 0.5 -0.5 0.5" mass="0.25137" diaginertia="0.00039 0.00028 0.00017" />
+                            <joint name="right_elbow_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_elbow_link" />
+                            <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_elbow_link" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="left_hip_pitch_link" pos="0 0.09205 0">
+                <inertial pos="-0.00294009 -0.00673603 -0.000739021" quat="0.5 0.5 -0.5 0.5" mass="0.40248" diaginertia="0.00015 0.00011 0.00011" />
+                <joint name="left_hip_pitch_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-2.44 2.44" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_pitch_link" />
+                <body name="left_hip_roll_link" pos="0 0 0">
+                    <inertial pos="0.00189431 7.29688e-06 -0.0375494" quat="0.70116 0.0915155 0.0915155 0.70116" mass="0.4901" diaginertia="0.00044 0.000335311 0.000254689" />
+                    <joint name="left_hip_roll_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-0.26 0.26" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_roll_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_roll_link" />
+                    <body name="left_hip_yaw_link" pos="0 0 -0.118">
+                        <inertial pos="0.000713705 -0.00278831 0.00610319" mass="0.39369" diaginertia="0.00013 0.0001 0.0001" />
+                        <joint name="left_hip_yaw_joint" pos="0 0 0" axis="0 0 1" limited="true" range="-0.26 0.26" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_yaw_link" />
+                        <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_hip_yaw_link" />
+                        <body name="left_knee_link" pos="0 0 0">
+                            <inertial pos="-6.11982e-06 0.00208581 -0.0495566" quat="0.99884 -0.0481566 0 0" mass="0.54255" diaginertia="0.0008 0.000663866 0.000246134" />
+                            <joint name="left_knee_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-0.523599 1.5708" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_knee_link" />
+                            <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_knee_link" />
+                            <body name="left_ankle_link" pos="0 0 -0.086">
+                                <inertial pos="-6.78018e-06 0.00174952 -0.0119216" quat="0.5 0.5 -0.5 0.5" mass="0.12184" diaginertia="0.00017 0.00016 7e-05" />
+                                <joint name="left_ankle_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-0.79 1.05" />
+                                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="left_ankle_link" />
+                                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="left_ankle_link" />
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="right_hip_pitch_link" pos="0 -0.09205 0">
+                <inertial pos="-0.0029401 0.00673601 -0.000739" quat="0.5 0.5 -0.5 0.5" mass="0.40248" diaginertia="0.00022 0.0002 0.00018" />
+                <joint name="right_hip_pitch_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-2.44 2.44" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_pitch_link" />
+                <body name="right_hip_roll_link" pos="0 0 0">
+                    <inertial pos="0.00189431 7.29573e-06 -0.0375494" quat="0.70116 0.0915155 0.0915155 0.70116" mass="0.4901" diaginertia="0.00044 0.000335311 0.000254689" />
+                    <joint name="right_hip_roll_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-0.26 0.26" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_roll_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_roll_link" />
+                    <body name="right_hip_yaw_link" pos="0 0 -0.118">
+                        <inertial pos="0.000713698 0.00278832 0.00610319" mass="0.39369" diaginertia="0.0002 0.00019 0.00017" />
+                        <joint name="right_hip_yaw_joint" pos="0 0 0" axis="0 0 1" limited="true" range="-0.26 0.26" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_yaw_link" />
+                        <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_hip_yaw_link" />
+                        <body name="right_knee_link" pos="0 0 0">
+                            <inertial pos="6.11982e-06 -0.00208581 -0.0495566" quat="0.99884 0.0481566 0 0" mass="0.54255" diaginertia="0.0008 0.000663866 0.000246134" />
+                            <joint name="right_knee_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.5708 0.523599" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_knee_link" />
+                            <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_knee_link" />
+                            <body name="right_ankle_link" pos="0 0 -0.086">
+                                <inertial pos="-6.99131e-06 -0.00174961 -0.011922" quat="0.5 0.5 -0.5 0.5" mass="0.12184" diaginertia="0.00017 0.00016 7e-05" />
+                                <joint name="right_ankle_joint" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.05 0.79" />
+                                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="right_ankle_link" />
+                                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_ankle_link" />
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="head_pitch_link" pos="0 0 0.219">
+                <inertial pos="0.0016589 0.00897416 -0.001772" quat="0.5 0.5 -0.5 0.5" mass="0.49946" diaginertia="0.00032 0.0003 0.0002" />
+                <joint name="head_pitch_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-0.785398 0.785398" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="head_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="head_pitch_link" />
+                <body name="head_roll_link" pos="0 0 0">
+                    <inertial pos="0.000592157 -0.00800601 0.056219" quat="0.702714 0.0610153 -0.047026 0.70729" mass="0.52838" diaginertia="0.0012385 0.000930192 0.000441303" />
+                    <joint name="head_roll_joint" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="head_roll_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="head_roll_link" />
+                    <body name="head_yaw_link" pos="0 0 0">
+                        <inertial pos="-3.00959e-12 0.0107355 0.117464" quat="0.532161 0.465622 -0.465622 0.532161" mass="2.06706" diaginertia="0.0344341 0.02778 0.0256959" />
+                        <joint name="head_yaw_joint" pos="0 0 0" axis="0 0 1" limited="true" range="-0.785398 0.785398" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="head_yaw_link" />
+                        <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="head_yaw_link" />
+                    </body>
+                </body>
+            </body>
+            <body name="tail_pitch_link" pos="-0.18 0 -0.045">
+                <inertial pos="0.0099921 -0.00867921 -0.0101541" quat="0.5 0.5 0.5 0.5" mass="0.14388" diaginertia="5e-05 4e-05 3e-05" />
+                <joint name="tail_pitch_joint" pos="0 0 0" axis="0 1 0" limited="true" range="-1.22173 0.261799" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="tail_pitch_link" />
+                <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="tail_pitch_link" />
+                <body name="tail_yaw_link" pos="0 0 0">
+                    <inertial pos="-0.125659 0.000158078 0.155582" quat="0.283256 0.647893 0.647893 0.283256" mass="0.18988" diaginertia="0.00262 0.00240831 0.000221691" />
+                    <joint name="tail_yaw_joint" pos="0 0 0" axis="0 0 1" limited="true" range="-1.5708 1.5708" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.752941 0.752941 0.752941 1" mesh="tail_yaw_link" />
+                    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="tail_yaw_link" />
+                </body>
+            </body>
+        </body>
+    </worldbody>
+</mujoco>

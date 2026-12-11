@@ -1,0 +1,16 @@
+.mocap-status {font:12px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;min-width:0;padding:4px 0 8px;}
+.mocap-status-header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.mocap-status-header strong {font-weight:600;}
+.mocap-playback-state {padding:3px 9px;border-radius:20px;background:rgba(130,151,180,.14);white-space:nowrap;}
+.mocap-playback-state[data-playing="true"] {background:rgba(34,139,230,.14);color:var(--mantine-primary-color-filled,#228be6);}
+.mocap-progress {display:flex;justify-content:space-between;gap:8px;padding-bottom:10px;color:var(--sw-muted,#738296);}
+.mocap-progress b {color:var(--mantine-color-text);font-weight:600;}
+.mocap-readouts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.mocap-readouts > div {display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--sw-border,rgba(130,151,180,.2));border-radius:10px;background:rgba(130,151,180,.06);min-width:0;}
+.mocap-readouts span {font-size:10px;color:var(--sw-muted,#738296);}
+.mocap-readouts b {font-size:12px;font-weight:500;overflow-wrap:anywhere;}
+.mocap-details {margin-top:9px;color:var(--sw-muted,#738296);font-size:11px;}
+.mocap-details summary {cursor:pointer;}
+.mocap-details dl {display:grid;grid-template-columns:1fr auto;gap:5px 8px;margin:8px 0 0;}
+.mocap-details dt,.mocap-details dd {margin:0;overflow-wrap:anywhere;}
+.mocap-details dd {color:var(--mantine-color-text);text-align:right;}

@@ -1,0 +1,44 @@
+{
+  "source_repository": "mjlab_pikachu",
+  "source_commit": "68ac4e26c5382b8fb90f2375f81f27b15960b4a3",
+  "paths": [
+    "__init__.py",
+    "actuator",
+    "entity",
+    "envs",
+    "managers",
+    "rl",
+    "scene",
+    "sensor",
+    "sim",
+    "terrains",
+    "utils",
+    "viewer",
+    "stability",
+    "tasks/registry.py",
+    "tasks/pikachu_metrics.py",
+    "tasks/pikachu_foot_telemetry.py",
+    "tasks/velocity/mdp",
+    "tasks/velocity/rl",
+    "tasks/velocity/velocity_env_cfg.py",
+    "tasks/velocity/config/pikachu_v038",
+    "asset_zoo/robots/pikachu/pikachu_v038_constants.py",
+    "asset_zoo/robots/pikachu/xmls/pikachu_v038/mjcf",
+    "asset_zoo/robots/pikachu/xmls/pikachu_v038/meshes",
+    "asset_zoo/robots/pikachu/xmls/pikachu_v038/geometry.json",
+    "asset_zoo/robots/pikachu/xmls/pikachu_v038/crawl_pose.json"
+  ],
+  "omitted": [
+    "other robot generations",
+    "tracking",
+    "motion datasets",
+    "logs",
+    "pre_train"
+  ],
+  "adaptations": [
+    "explicit task registration",
+    "offscreen-only viewer exports",
+    "local package root"
+  ],
+  "file_hash_policy": "omitted by explicit user instruction"
+}

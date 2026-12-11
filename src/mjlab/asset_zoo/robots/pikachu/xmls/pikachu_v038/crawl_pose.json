@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "source": "pikachu_v0375 crawl_robot_cfg init_state",
+  "method": "bounded nonlinear FK retargeting with support-site priority",
+  "success": true,
+  "cost": 5.399048896049944,
+  "optimality": 1.6797260843833912e-06,
+  "nfev": 26,
+  "joint_pos": {
+    "left_arm_pitch_joint": 2.121661438427789,
+    "left_arm_roll_joint": -1.4922599999999997,
+    "left_arm_yaw_joint": 1.6166112196597475,
+    "left_elbow_joint": 0.4681524581383596,
+    "right_arm_pitch_joint": -2.121661438427789,
+    "right_arm_roll_joint": 1.4922599999999997,
+    "right_arm_yaw_joint": -1.6166112196597475,
+    "right_elbow_joint": -0.4681524581383596,
+    "left_hip_pitch_joint": 1.7033138470381208,
+    "left_hip_roll_joint": -0.0393454393081685,
+    "left_hip_yaw_joint": -0.0873240526742511,
+    "left_knee_joint": 0.8009024830443652,
+    "left_ankle_joint": -0.49008780722755996,
+    "right_hip_pitch_joint": -1.7033138388121138,
+    "right_hip_roll_joint": 0.03934543792501358,
+    "right_hip_yaw_joint": 0.08732404785458858,
+    "right_knee_joint": -0.8009024868778738,
+    "right_ankle_joint": 0.4900877776480414,
+    "head_pitch_joint": -0.7461181,
+    "head_roll_joint": 0.0,
+    "head_yaw_joint": 0.0,
+    "tail_pitch_joint": -2.007128639793479,
+    "tail_yaw_joint": 0.0
+  },
+  "target_support_pos_b": {
+    "left_hand": [
+      0.21743371533962913,
+      0.10242585675537108,
+      0.22881804744363216
+    ],
+    "right_hand": [
+      0.21743392727320002,
+      -0.10242269409254677,
+      0.22881825937720304
+    ],
+    "left_foot": [
+      0.21792028124427806,
+      0.08967101075888619,
+      -0.0434777167413437
+    ],
+    "right_foot": [
+      0.21792028066062286,
+      -0.08967101099039132,
+      -0.04347771939108583
+    ]
+  },
+  "v038_support_pos_b": {
+    "left_hand": [
+      0.21901072915045294,
+      0.10372326737327087,
+      0.22886688042808948
+    ],
+    "right_hand": [
+      0.21901072915045294,
+      -0.10372326737327087,
+      0.22886688042808948
+    ],
+    "left_foot": [
+      0.2179553209512893,
+      0.08956988287263332,
+      -0.04349667783478882
+    ],
+    "right_foot": [
+      0.21795532034332898,
+      -0.08956988311907128,
+      -0.04349668039413833
+    ]
+  },
+  "support_position_error_m": {
+    "left_hand": 0.002042702017265161,
+    "right_hand": 0.002044543720547714,
+    "left_foot": 0.00010869293219911493,
+    "right_foot": 0.0001086928947016544
+  },
+  "max_support_position_error_m": 0.002044543720547714,
+  "symmetry": {
+    "mirrored": {
+      "right_arm_pitch_joint": "left_arm_pitch_joint",
+      "right_arm_roll_joint": "left_arm_roll_joint",
+      "right_arm_yaw_joint": "left_arm_yaw_joint",
+      "right_elbow_joint": "left_elbow_joint"
+    },
+    "rule": "q_right = -q_left for the four arm joints"
+  }
+}
