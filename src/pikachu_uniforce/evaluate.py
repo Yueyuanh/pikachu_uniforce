@@ -16,7 +16,7 @@ import numpy as np
 import torch
 
 from .common import ROOT, make_env, make_runner, write_json
-from .tasks import heading_rotate
+from .tasks import admittance, heading_rotate
 
 CASES = [
   ("no_force", 0, 0, 0, "push"),
@@ -41,6 +41,7 @@ def rollout(env, policy, mode, case, out, label, video=False):
 
   obs = TensorDict(obs, batch_size=[env.num_envs])
   rows = []
+  oracle_reference = torch.zeros(1, 2, device=env.device)
   start = env.scene["robot"].data.root_link_pos_w[0].detach().cpu().numpy().copy()
   writer = None
   stem = label + "__" + name
@@ -57,8 +58,20 @@ def rollout(env, policy, mode, case, out, label, video=False):
     writer.__enter__()
   try:
     for step in range(500):
-      desired = cmd.command[0].detach().cpu().numpy().copy()
       force = cmd.force_h[0].detach().cpu().numpy().copy()
+      oracle_reference = admittance(
+        oracle_reference,
+        cmd.force_h[:, :2],
+        env.step_dt,
+        damping=cmd.cfg.damping,
+        limit=cmd.cfg.velocity_limit,
+      )
+      if mode == "crawl":
+        oracle_reference[:, 0].clamp_(-0.12, cmd.cfg.velocity_limit)
+        oracle_reference[:, 1].clamp_(-0.06, 0.06)
+      desired = [*oracle_reference[0].cpu().tolist(), 0.0]
+      actual_command = cmd.command[0].cpu().tolist()
+      estimated = cmd.estimated_force_h[0].cpu().tolist()
       with torch.inference_mode():
         action = policy(obs)
         ob, _, terminated, truncated, _ = env.step(action)
@@ -83,6 +96,10 @@ def rollout(env, policy, mode, case, out, label, video=False):
           float(terminated[0]),
           float(torque.max()),
           float(speed.max()),
+          *actual_command,
+          *estimated,
+          *torque,
+          *speed,
         ]
       )
       if writer:
@@ -116,6 +133,14 @@ def rollout(env, policy, mode, case, out, label, video=False):
         "fell",
         "peak_joint_torque_Nm",
         "peak_joint_speed_rad_s",
+        "input_cmd_vx",
+        "input_cmd_vy",
+        "input_cmd_wz",
+        "estimated_fx_N",
+        "estimated_fy_N",
+        "estimated_fz_N",
+        *[f"torque_{i}_Nm" for i in range(23)],
+        *[f"speed_{i}_rad_s" for i in range(23)],
       ]
     )
     cw.writerows(rows)
@@ -129,10 +154,13 @@ def rollout(env, policy, mode, case, out, label, video=False):
   fell = bool(arr[:, 13].any())
   settle = arr[(arr[:, 0] >= 5)]
   stop_time = None
+  stop_distance = None
   for i in range(max(len(settle) - 25, 0)):
     if np.all(np.linalg.norm(settle[i : i + 25, 7:9], axis=1) < 0.03):
       stop_time = float(settle[i, 0] - 5)
+      stop_distance = float(np.linalg.norm(settle[i, 10:12] - settle[0, 10:12]))
       break
+  no_force_drift = float(np.linalg.norm(arr[-1, 10:12])) if fraction == 0 else None
   result = dict(
     case=name,
     label=label,
@@ -143,6 +171,8 @@ def rollout(env, policy, mode, case, out, label, video=False):
     if stopped.any()
     else None,
     stop_time_s=stop_time,
+    stop_distance_m=stop_distance,
+    no_force_drift_m=no_force_drift,
     displacement_xy_m=arr[-1, 10:12].tolist(),
     force_fraction=fraction,
     peak_joint_torque_Nm=float(arr[:, 14].max()),
@@ -151,7 +181,15 @@ def rollout(env, policy, mode, case, out, label, video=False):
     protocol="force-follow-v1",
     sample_hz=50,
     duration_s=len(rows) / 50,
-    success=not fell and len(rows) == 500 and rmse is not None and rmse <= 0.05,
+    success=not fell
+    and len(rows) == 500
+    and rmse is not None
+    and rmse <= 0.05
+    and stop_time is not None
+    and stop_time <= 1.0
+    and stop_distance is not None
+    and stop_distance <= 0.10
+    and (no_force_drift is None or no_force_drift <= 0.05),
   )
   write_json(out / "metrics" / f"{stem}.summary.json", result)
   fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True)

@@ -30,7 +30,12 @@ def main():
         ob, _, _, _, _ = env.step(action)
       obs = TensorDict(ob, batch_size=[n])
       assert torch.isfinite(obs["actor"]).all()
+    cmd = env.command_manager.get_term("twist")
+    other_references = cmd.reference[1:].clone()
+    other_forces = cmd.force_h[1:].clone()
     env.reset(env_ids=torch.tensor([0], device="cuda:0"))
+    assert torch.equal(other_references, cmd.reference[1:])
+    assert torch.equal(other_forces, cmd.force_h[1:])
     assert env.command_manager.get_term("twist").force_h[0].abs().max() == 0
     assert env.scene["robot"].data.data.xfrc_applied[0].abs().max() == 0
     print("CHECK", args.mode, n, obs["actor"].shape, obs["critic"].shape, env.step_dt)

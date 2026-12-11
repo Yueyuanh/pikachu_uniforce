@@ -31,6 +31,7 @@ class MomentumProjection:
     self.body_id = int(robot.indexing.body_ids[robot.body_names.index("base_link")])
     self.weight = float(self.model.body_mass.sum()) * 9.81
     self.last_x = [None] * env.num_envs
+    self.features = np.zeros((env.num_envs, self.nv + 3))
 
   def reset(self, ids):
     for i in ids.detach().cpu().tolist():
@@ -38,13 +39,14 @@ class MomentumProjection:
       self.r[i] = 0
       self.last_x[i] = None
 
-  def update(self, env):
+  def update(self, env, ids=None):
     d = env.sim.data
     q = d.qpos.detach().cpu().numpy()
     v = d.qvel.detach().cpu().numpy()
     tau = d.qfrc_actuator.detach().cpu().numpy()
-    result = []
-    for i, md in enumerate(self.data):
+    indices = range(env.num_envs) if ids is None else ids.cpu().tolist()
+    for i in indices:
+      md = self.data[i]
       md.qpos[:] = q[i]
       md.qvel[:] = v[i]
       self.mj.mj_forward(self.model, md)
@@ -98,9 +100,9 @@ class MomentumProjection:
       if self.last_x[i] is not None and len(self.last_x[i]) == dim:
         initial = self.last_x[i]
       solution = minimize(
-        lambda x: 0.5 * x @ H @ x + g @ x,
+        lambda x, H=H, g=g: 0.5 * x @ H @ x + g @ x,
         initial,
-        jac=lambda x: H @ x + g,
+        jac=lambda x, H=H, g=g: H @ x + g,
         method="SLSQP",
         bounds=Bounds(lo, hi),
         constraints=constraints,
@@ -116,8 +118,8 @@ class MomentumProjection:
       fh = np.array(
         [c * force[0] + s * force[1], -s * force[0] + c * force[1], force[2]]
       )
-      result.append(np.concatenate((fh / self.weight, self.r[i] / self.weight)))
-    return torch.as_tensor(np.asarray(result), device=env.device, dtype=torch.float32)
+      self.features[i] = np.concatenate((fh / self.weight, self.r[i] / self.weight))
+    return torch.as_tensor(self.features.copy(), device=env.device, dtype=torch.float32)
 
 
 def proprioception(env):
@@ -170,13 +172,14 @@ class OnlineEstimator:
     self.filtered[ids] = 0
 
   @torch.inference_mode()
-  def update(self, env):
-    physical = self.physics.update(env)
+  def update(self, env, ids=None):
+    ids = torch.arange(env.num_envs, device=env.device) if ids is None else ids
+    physical = self.physics.update(env, ids)
     features = torch.cat((proprioception(env), physical), -1)
-    self.history = torch.roll(self.history, -1, 1)
-    self.history[:, -1] = (features - self.mean) / self.std
-    force = (physical[:, :3] + self.model(self.history)).clamp(
+    self.history[ids] = torch.roll(self.history[ids], -1, 1)
+    self.history[ids, -1] = (features[ids] - self.mean) / self.std
+    force = (physical[ids, :3] + self.model(self.history[ids])).clamp(
       -0.15, 0.15
     ) * self.weight
-    self.filtered = 0.6 * self.filtered + 0.4 * force
+    self.filtered[ids] = 0.6 * self.filtered[ids] + 0.4 * force
     return self.filtered

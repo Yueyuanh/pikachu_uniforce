@@ -144,9 +144,12 @@ class FollowCommand(UniformVelocityCommand):
         distance = delta.norm(dim=-1).clamp_min(1e-6)
         tension = (20 * (distance - 0.35)).clamp(0, self.weight * fraction)
         target[:, :2] = delta / distance[:, None] * tension[:, None]
-    self.force_h[ids] = target * scale[:, None]
+    self.force_h[ids] = (
+      heading_rotate(target, self.robot.data.heading_w[ids], inverse=True)
+      * scale[:, None]
+    )
     if self.cfg.source == "estimated":
-      estimated = self.estimator.update(self._env)
+      estimated = self.estimator.update(self._env, ids)
       self.estimated_force_h[ids] = estimated[ids]
       used = self.estimated_force_h[ids]
     elif self.cfg.source == "zero":
@@ -200,6 +203,7 @@ def env_cfg(mode, play=False, source="oracle", estimator_path=""):
     init_velocity_prob=0.0,
     resampling_time_range=(10.0, 10.0),
   )
+  values["ranges"].heading = None
   cfg.commands["twist"] = FollowCommandCfg(
     **values, mode=mode, source=source, estimator_path=estimator_path
   )

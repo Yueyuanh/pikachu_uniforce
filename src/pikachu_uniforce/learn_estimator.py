@@ -24,7 +24,7 @@ def collect(mode, checkpoint, out):
     xs = []
     ys = []
     valid = []
-    for step in range(350):
+    for _step in range(350):
       label = env.command_manager.get_term("twist").force_h.clone() / physics.weight
       with torch.inference_mode():
         ob, _, ended, timeout, _ = env.step(policy(obs))

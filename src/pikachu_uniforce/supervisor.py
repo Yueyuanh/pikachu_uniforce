@@ -261,7 +261,11 @@ class Supervisor:
     passing = [item for item in candidates if item[0]["passed"]]
     pool = passing or candidates
     best, checkpoint = min(
-      pool, key=lambda item: (item[0]["fall_count"], item[0]["mean_rmse_mps"] or 999)
+      pool,
+      key=lambda item: (
+        item[0]["fall_count"],
+        item[0]["mean_rmse_mps"] if item[0]["mean_rmse_mps"] is not None else 999,
+      ),
     )
     write_json(
       run / "metrics/selection.json",
@@ -313,14 +317,16 @@ class Supervisor:
         "--video",
       ],
     )
+    self.step(prefix + "_report", "report", ["--run-dir", run])
     final = json.loads((run / "metrics/selected_estimated_suite.json").read_text())
+    estimation = json.loads((run / "metrics/estimator_summary.json").read_text())
     self.state.setdefault("results", {})[mode] = dict(
       run=str(run.relative_to(ROOT)),
       oracle_passed=bool(passing),
       estimated_passed=final["passed"],
     )
     self.status(status="running")
-    if not passing or not final["passed"]:
+    if not passing or not final["passed"] or not estimation["passed"]:
       raise RuntimeError(
         f"quality gate failed for {mode}; preserve all evidence in {run.relative_to(ROOT)}"
       )
