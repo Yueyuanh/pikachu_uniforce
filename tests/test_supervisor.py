@@ -36,3 +36,27 @@ def test_completed_stage_is_not_repeated(tmp_path, monkeypatch):
   )
   s.step("known", "train", [])
   s.lock.close()
+
+
+def test_formatting_only_does_not_allow_another_training_round():
+  name = "src/pikachu_uniforce/adaptation.py"
+  assert not supervisor.semantic_change({name: "x=1\n"}, {name: "# comment\nx = 1\n"})
+  assert supervisor.semantic_change({name: "x=1\n"}, {name: "x=2\n"})
+  assert not supervisor.semantic_change({}, {"tests/test_adaptation.py": "x=2\n"})
+
+
+def test_codex_blocked_result_does_not_trigger_training(tmp_path, monkeypatch):
+  monkeypatch.setattr(supervisor, "OPS", tmp_path / "logs/operations")
+  monkeypatch.setattr(supervisor, "ROOT", tmp_path)
+  monkeypatch.setattr(supervisor, "git", lambda *args: "")
+  app = supervisor.Supervisor({"codex": "codex", "codex_sandbox": "danger-full-access"})
+
+  def response(*_args, **_kwargs):
+    (supervisor.OPS / "review_result.json").write_text(
+      json.dumps({"status": "blocked", "summary": "no shell access"})
+    )
+
+  monkeypatch.setattr(app, "command", response)
+  with pytest.raises(RuntimeError, match="Codex blocked"):
+    app.codex_review("review", {}, require_change=True)
+  app.lock.close()

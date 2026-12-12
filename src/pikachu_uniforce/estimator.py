@@ -156,30 +156,42 @@ class ResidualTCN(nn.Module):
 
 class OnlineEstimator:
   def __init__(self, env, path):
-    self.physics = MomentumProjection(env)
     ckpt = torch.load(path, map_location=env.device, weights_only=False)
+    self.direct = ckpt.get("kind") == "proprio-tcn-v2"
+    self.physics = None if self.direct else MomentumProjection(env)
     self.model = ResidualTCN(ckpt["features"]).to(env.device).eval()
     self.model.load_state_dict(ckpt["state"])
     self.mean = ckpt["mean"].to(env.device)
     self.std = ckpt["std"].to(env.device)
     self.history = torch.zeros(env.num_envs, 20, ckpt["features"], device=env.device)
     self.filtered = torch.zeros(env.num_envs, 3, device=env.device)
-    self.weight = self.physics.weight
+    self.weight = float(env.sim.mj_model.body_mass.sum()) * 9.81
+    self.count = torch.zeros(env.num_envs, dtype=torch.long, device=env.device)
 
   def reset(self, ids):
-    self.physics.reset(ids)
+    if self.physics is not None:
+      self.physics.reset(ids)
+    self.count[ids] = 0
     self.history[ids] = 0
     self.filtered[ids] = 0
 
   @torch.inference_mode()
   def update(self, env, ids=None):
     ids = torch.arange(env.num_envs, device=env.device) if ids is None else ids
-    physical = self.physics.update(env, ids)
-    features = torch.cat((proprioception(env), physical), -1)
+    physical = None if self.direct else self.physics.update(env, ids)
+    features = (
+      proprioception(env)
+      if self.direct
+      else torch.cat((proprioception(env), physical), -1)
+    )
     self.history[ids] = torch.roll(self.history[ids], -1, 1)
     self.history[ids, -1] = (features[ids] - self.mean) / self.std
-    force = (physical[ids, :3] + self.model(self.history[ids])).clamp(
-      -0.15, 0.15
-    ) * self.weight
+    self.count[ids] += 1
+    prediction = self.model(self.history[ids])
+    if physical is not None:
+      prediction = physical[ids, :3] + prediction
+    if self.direct:
+      prediction[self.count[ids] < 20] = 0
+    force = prediction.clamp(-0.15, 0.15) * self.weight
     self.filtered[ids] = 0.6 * self.filtered[ids] + 0.4 * force
     return self.filtered

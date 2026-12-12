@@ -18,6 +18,7 @@ SPECS = [
   "pre-train-corpus.md",
   "git-management.md",
   "force-follow.md",
+  "closed-loop-iteration.md",
 ]
 
 
@@ -34,26 +35,39 @@ def git(*args):
 
 
 def make_env(
-  mode, num_envs=1, render=False, source="oracle", estimator_path="", seed=42
+  mode,
+  num_envs=1,
+  render=False,
+  source="oracle",
+  estimator_path="",
+  seed=42,
+  adaptation=None,
 ):
   from .tasks import FollowEnv, env_cfg
 
   cfg = env_cfg(
     mode, play=render or num_envs < 32, source=source, estimator_path=estimator_path
   )
+  if adaptation is not None:
+    from .adaptation import adaptation_env_cfg
+
+    cfg = adaptation_env_cfg(mode, **adaptation)
   cfg.scene.num_envs = num_envs
   cfg.seed = seed
   torch.set_num_threads(4)
   return FollowEnv(cfg, device="cuda:0", render_mode="rgb_array" if render else None)
 
 
-def make_runner(env, mode, log_dir=None, checkpoint=None):
+def make_runner(env, mode, log_dir=None, checkpoint=None, learning_rate=None):
   from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 
   from .tasks import rl_cfg
 
   cfg = asdict(rl_cfg(mode))
   cfg.update(use_run_layout=True)
+  if learning_rate is not None:
+    cfg["algorithm"]["learning_rate"] = learning_rate
+    cfg["wandb_tags"] = ("ability-a", mode, "estimated-force-curriculum")
   runner = MjlabOnPolicyRunner(
     RslRlVecEnvWrapper(env), cfg, str(log_dir) if log_dir else None, "cuda:0"
   )

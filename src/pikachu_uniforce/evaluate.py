@@ -17,6 +17,7 @@ import torch
 
 from .common import ROOT, make_env, make_runner, write_json
 from .tasks import admittance, heading_rotate
+from .video_hud import ForceHUD
 
 CASES = [
   ("no_force", 0, 0, 0, "push"),
@@ -56,9 +57,18 @@ def rollout(env, policy, mode, case, out, label, video=False):
       qp=22,
     )
     writer.__enter__()
+  hud = ForceHUD(env, mode, cmd.cfg.source) if video else None
+  frame_samples = []
   try:
     for step in range(500):
       force = cmd.force_h[0].detach().cpu().numpy().copy()
+      force_world = (
+        heading_rotate(cmd.force_h, env.scene["robot"].data.heading_w)[0]
+        .cpu()
+        .numpy()
+        .copy()
+      )
+      body_local = cmd.ids[int(cmd.body[0])]
       oracle_reference = admittance(
         oracle_reference,
         cmd.force_h[:, :2],
@@ -103,7 +113,33 @@ def rollout(env, policy, mode, case, out, label, video=False):
         ]
       )
       if writer:
-        writer.add_image(env.render())
+        sample = dict(
+          video_frame=step,
+          sim_step=step + 1,
+          force_interval_s=[step * env.step_dt, (step + 1) * env.step_dt],
+          state_time_s=(step + 1) * env.step_dt,
+          body=env.scene["robot"].body_names[body_local],
+          source=cmd.cfg.source,
+          force_h_N=force.tolist(),
+          force_world_N=force_world.tolist(),
+          estimated_force_h_N=estimated,
+          input_velocity=actual_command,
+          truth_target_velocity=desired,
+          measured_velocity=[
+            *velocity[:2].tolist(),
+            d.root_link_ang_vel_b[0, 2].item(),
+          ],
+        )
+        hud.force_world, hud.body_local = force_world, body_local
+        frame = hud.frame(env.render(), sample)
+        writer.add_image(frame)
+        if step in (25, 150, 350):
+          from PIL import Image
+
+          Image.fromarray(frame).save(
+            out / "report/figures" / f"HUD_{stem}_{step:03d}.png"
+          )
+        frame_samples.append(sample)
       if bool(terminated.any()):
         break
       if bool(truncated.any()) and step < 499:
@@ -111,6 +147,8 @@ def rollout(env, policy, mode, case, out, label, video=False):
   finally:
     if writer:
       writer.__exit__(None, None, None)
+    if hud:
+      env.update_visualizers = hud.original_visualizers
   arr = np.asarray(rows)
   (out / "metrics").mkdir(exist_ok=True, parents=True)
   with (out / "metrics" / f"{stem}.csv").open("w") as f:
@@ -242,6 +280,9 @@ def rollout(env, policy, mode, case, out, label, video=False):
         control_dt_s=env.step_dt,
         video_frames=len(rows),
         fps=50,
+        annotation_version="force-hud-v2",
+        arrow=dict(m_per_N=0.08, max_length_m=0.45, color="orange"),
+        frame_samples=frame_samples,
         camera=dict(azimuth=45, elevation=-15, tracking="base_link"),
         frame_mapping=[
           dict(video_frame=i, sim_step=i, sim_time_s=i / 50, video_time_s=i / 50)
@@ -260,6 +301,7 @@ def main():
   p.add_argument("--label", default="parent")
   p.add_argument("--video", action="store_true")
   p.add_argument("--quick", action="store_true")
+  p.add_argument("--cases", nargs="+", help="explicit subset of existing frozen cases")
   p.add_argument("--source", choices=["oracle", "estimated", "zero"], default="oracle")
   p.add_argument("--estimator", default="")
   args = p.parse_args()
@@ -275,6 +317,12 @@ def main():
   cases = CASES[:4] if args.quick else list(CASES)
   if args.mode == "biped" and not args.quick:
     cases += [("left_hand", 0, 0.025, 1, "push"), ("right_hand", 0, 0.025, 2, "push")]
+  if args.cases:
+    wanted = set(args.cases)
+    available = {c[0] for c in cases}
+    if not wanted <= available:
+      raise ValueError(f"unknown cases: {wanted - available}")
+    cases = [c for c in cases if c[0] in wanted]
   results = []
   for case in cases:
     results.append(rollout(env, policy, args.mode, case, out, args.label, args.video))

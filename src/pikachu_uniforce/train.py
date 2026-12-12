@@ -17,6 +17,8 @@ def main():
   p.add_argument("--save-interval", type=int, default=750)
   p.add_argument("--stage", choices=["2-smoke", "3-pilot"], default="3-pilot")
   p.add_argument("--resume", type=Path)
+  p.add_argument("--initial-checkpoint", type=Path)
+  p.add_argument("--estimator", type=Path)
   args = p.parse_args()
   if not args.run_dir.resolve().is_relative_to(ROOT / "logs"):
     raise ValueError("all run outputs must stay in project logs/")
@@ -48,32 +50,63 @@ def main():
     status="initializing",
     source=json.loads((ROOT / "inputs" / args.mode / "source.json").read_text()),
     parent_checkpoint=f"inputs/{args.mode}/parent.pt",
+    initial_checkpoint=str(args.initial_checkpoint)
+    if args.initial_checkpoint
+    else None,
+    estimator=str(args.estimator) if args.estimator else None,
     command=vars(args)
     | {"run_dir": str(run), "resume": str(args.resume) if args.resume else None},
     start_time=datetime.now().astimezone().isoformat(),
   )
   write_json(run / "config/run.json", record)
   try:
-    env = make_env(args.mode, args.num_envs)
-    runner = make_runner(env, args.mode, run)
+    recipe = (
+      json.loads((ROOT / "configs/adaptation.json").read_text())
+      if args.estimator
+      else None
+    )
+    adaptation = (
+      dict(
+        student_path=args.estimator,
+        total_steps=args.iterations * rl_cfg(args.mode).num_steps_per_env,
+        recipe=recipe,
+      )
+      if recipe
+      else None
+    )
+    env = make_env(args.mode, args.num_envs, adaptation=adaptation)
+    runner = make_runner(
+      env,
+      args.mode,
+      run,
+      checkpoint=args.initial_checkpoint,
+      learning_rate=recipe["learning_rate"] if recipe else None,
+    )
     runner.cfg["save_interval"] = args.save_interval
     if args.resume:
       runner.load(str(args.resume), map_location="cuda:0")
     else:
       runner.save(
-        str(run / "checkpoints/model_init.pt"), {"role": "exact selected V038 parent"}
+        str(run / "checkpoints/model_init.pt"),
+        {
+          "role": "exact initial policy",
+          "source": str(
+            args.initial_checkpoint or ROOT / "inputs" / args.mode / "parent.pt"
+          ),
+        },
       )
     from mjlab.utils.os import dump_yaml
 
     dump_yaml(run / "config/env.yaml", asdict(env.cfg))
-    dump_yaml(run / "config/agent.yaml", asdict(rl_cfg(args.mode)))
+    dump_yaml(run / "config/agent.yaml", runner.cfg)
     write_json(
       run / "config/effective_training.json",
       dict(
         iterations=args.iterations,
         num_envs=args.num_envs,
         save_interval=args.save_interval,
-        learning_rate=3e-5,
+        learning_rate=recipe["learning_rate"] if recipe else 3e-5,
+        adaptation=recipe,
         optimizer="fresh Adam",
         resume=str(args.resume),
         actor_dimensions=env.observation_manager.group_obs_dim,

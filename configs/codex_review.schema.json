@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {"type":"string", "enum":["ready","changed","blocked"]},
+    "summary": {"type":"string"},
+    "evidence": {"type":"array", "items":{"type":"string"}},
+    "changed_files": {"type":"array", "items":{"type":"string"}},
+    "target_tests": {"type":"array", "items":{"type":"string"}}
+  },
+  "required":["status","summary","evidence","changed_files","target_tests"],
+  "additionalProperties": false
+}

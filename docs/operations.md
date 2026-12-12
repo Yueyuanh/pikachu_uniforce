@@ -26,3 +26,19 @@ systemctl --user start pikachu-uniforce.service
 已验证的小规模训练：四足 16 环境、10 PPO 更新、保存/加载成功；正式 pilot 配置仍为 2048 环境 × 3000 更新。固定协议单项前向验证保留在 `logs/validation_frozen/`，它用于运行管线检查。
 
 2026-12-12 新增：交互播放、默认速度和阻挡测试见 [interactive_play.md](interactive_play.md)。两个 Viser 播放服务独立于训练监督器。
+
+## 2026-12-12 闭环迭代更新
+
+新流程按 [closed-loop-iteration](../spec/closed-loop-iteration.md) 实现，从 E05 接续两个 E04 的显式选定模型。每姿态先做一轮，最多三轮；当前为 512 环境 × 1500 更新，500/1000/1499 快速比较，再录完整评估视频。参数在 configs/adaptation.json，监督配置在 configs/pipeline.json。
+
+顺序：Codex 真实 IO 检查 → E04 HUD 对照视频 → 教师/估计闭环采集与学生校准 → 冻结本轮训练估计器 → 真实/估计力渐变 PPO → 新策略闭环再校准 → 双来源 checkpoint sweep → 全工况 HUD 视频/CSV → Codex 效果审阅与有效修正 → 新实验。
+
+新增 GPU 本体历史学生估计器，支持批量 PPO；既有 CPU GMO/QP 估计器保留作历史对照。两种格式在 checkpoint 中明确区分。当前 actor 的速度、站立辅助观测和步态相位均使用实际混合命令；奖励和 critic 保持真值命令。
+
+Codex 使用结构化输出（官方 [非交互模式](https://learn.chatgpt.com/docs/non-interactive-mode)）。旧 workspace-write 在本机的 bwrap loopback 初始化失败，新服务配置用 systemd 文件系统隔离约束可写范围，CLI 与本机当前权限一致；正式训练前先验证文件读写。结果、事件、请求和错误在 operations 的 codex/review 文件。无有效修改不会继续重复训练；认证/权限/模型请求失败时状态 blocked，保留原因。有效变化通过 AST/JSON 比较和目标测试后形成新提交并推送，才进入新实验。
+
+失败时检查 `status.json` 中的 stage、log、error、codex_review；恢复前处理具体错误，保留结构化结果避免把旧结果当作新修复。服务退出不会清理原始数据。VS Code 退出后由 systemd 用户服务继续监督。
+
+视频左上角 HUD：实际力 N、估计力（估计输入时）、最终输入 vx/vy/wz 和水平速度大小、真值目标与实测速度；橙色箭头指向受力部位。每段 H.264/720p/50 FPS/1×仿真时间，逐帧数值在 metrics/*.recording.json 的 frame_samples。
+
+2026-12-12 清理：仅 E02/E03 未选中的 20 个 checkpoint，共 111602074 字节。清单 logs/operations/cleanup_20261212_151207.json。各轮数值有差异，故原视频、CSV、配置、遥测、选中 checkpoint 与估计器全部保留。

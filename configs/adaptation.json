@@ -1,0 +1,12 @@
+{
+  "teacher_fraction": 0.10,
+  "transition_fraction": 0.65,
+  "tracking_weight": 4.0,
+  "tracking_sigma": 0.06,
+  "stillness_weight": 0.5,
+  "learning_rate": 0.00005,
+  "collection_envs": 32,
+  "teacher_rollouts": 4,
+  "closed_loop_rollouts": 4,
+  "estimator_epochs": 45
+}

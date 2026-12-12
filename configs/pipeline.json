@@ -1,8 +1,12 @@
 {
-  "num_envs": 2048,
-  "iterations": 3000,
-  "save_interval": 750,
-  "sweep": [750, 1500, 2250, 2999],
-  "max_repairs": 3,
-  "codex": "/home/finnox/.nvm/versions/node/v25.2.1/bin/codex"
+  "workflow_version": 2,
+  "start_experiment": 5,
+  "max_rounds": 3,
+  "num_envs": 512,
+  "iterations": 1500,
+  "save_interval": 500,
+  "sweep": [500, 1000, 1499],
+  "refresh_existing_hud": true,
+  "codex": "/home/finnox/.nvm/versions/node/v25.2.1/bin/codex",
+  "codex_sandbox": "danger-full-access"
 }

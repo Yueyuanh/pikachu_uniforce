@@ -6,6 +6,11 @@ StartLimitBurst=2
 
 [Service]
 Type=simple
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=/home/finnox/Pikachu/PikachuRobot/pikachu_playground/uniforce/pikachu_uniforce /home/finnox/.codex /home/finnox/.cache
+ReadOnlyPaths=/home/finnox/Pikachu/PikachuRobot/pikachu_playground/uniforce/pikachu_uniforce/inputs
 WorkingDirectory=/home/finnox/Pikachu/PikachuRobot/pikachu_playground/uniforce/pikachu_uniforce
 Environment=PATH=/home/finnox/.nvm/versions/node/v25.2.1/bin:/home/finnox/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/home/finnox/Pikachu/PikachuRobot/pikachu_playground/uniforce/pikachu_uniforce/scripts/pipelines/run_force_follow.sh
