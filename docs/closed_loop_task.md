@@ -15,3 +15,11 @@ HUD QA：首个 forward 抽帧的箭头被躯干遮挡，显示改为指向施�
 清理结果：仅删除 E02/E03 未选中 checkpoint 20 个，111602074 字节。各轮受 GPU 非确定性及估计闭环影响产生不同数值，未将它们当作相同视频；保留全部原视频、CSV、配置、选定模型、估计器和遥测。精确清单 logs/operations/cleanup_20261212_151207.json。
 
 静态验证：15 项目标测试通过（supervisor/calibrate/video_hud/force_follow/interaction），包括拒绝格式化式无效修正、Codex blocked 结果、reset 窗口屏蔽及 HUD 图像范围。双足/四足 GPU 合同检查通过；视频样片生成并抽帧检查，继续调整箭头显示以避免遮挡。
+
+后台交付（2026-12-12）：实现提交 1523c66，路径记录修正 4bbb848，分来源曲线修正 423495e，混合命令采样轨迹 60f5bd9；规范提交 bff71b4、7d49939。双足与四足分别用 16 环境完成 10 次 PPO 更新并保存 model_9，测试使用固定输出的探针估计器验证训练通路，策略质量仍须正式评估。另用 3 次更新验证 adaptation_trace.csv 的真值、估计、alpha 和实际命令字段。
+
+真实 Codex preflight 已在 systemd 隔离服务内通过：执行 pwd，写入并读回 codex_io_probe.json，受版本控制文件保持 clean；结构化结果在 logs/operations/codex_preflight_result.json。相同服务隔离条件下 GitHub 远端读取成功。无需旧 bwrap 环境；本机 systemd 文件系统隔离检查成功。
+
+视频样片：四足 E04 evaluation/video/fixed__hud_preview_oracle__forward.mp4。ffprobe 核实 H.264、1280×720、50/1、500 帧、10.000 秒；逐帧 frame_samples 500 条，外力区间和状态末时间匹配，3 秒抽帧确认橙色推力箭头及力/速度 HUD 可见。报告入口已重新生成。
+
+后台 pikachu-uniforce.service 已启动 workflow v2，先补录 E04 的 HUD 对照，已进入 crawl_e05_calibrate_before；随后继续闭环学生校准、512 环境 ×1500 更新的真实/估计力课程、再校准与完整评估。新模型尚未完成验收。状态与阶段日志继续写 logs/operations，原状态保存在 status_before_closed_loop.json。
