@@ -111,7 +111,17 @@ class Windows(Dataset):
     return (tr["x"][t - 19 : t + 1] - self.mean) / self.std, tr["y"][t]
 
 
-def fit(trajectories, path, epochs, weight):
+def force_training_loss(prediction, target, body_velocity, motion_weight):
+  # A moving robot after release must still predict zero external force. Body
+  # planar speed weights loss; labels remain interval force in end heading.
+  # Weight only the training loss, leaving held-out metrics and gates unchanged.
+  zero = target.norm(dim=-1) < 1e-6
+  motion = (body_velocity[:, :2].norm(dim=-1) / 0.05).clamp_max(1)
+  weights = 1 + motion_weight * zero * motion
+  return ((prediction - target).square().mean(-1) * weights).mean()
+
+
+def fit(trajectories, path, epochs, weight, motion_weight):
   groups = [
     [tr for tr in trajectories if predicate(tr["group"])]
     for predicate in (lambda g: g < 6, lambda g: g == 6, lambda g: g == 7)
@@ -126,8 +136,11 @@ def fit(trajectories, path, epochs, weight):
   for epoch in range(epochs):
     model.train()
     for x, y in DataLoader(datasets[0], batch_size=512, shuffle=True):
-      error = model(x.cuda()) - y.cuda()
-      loss = error.square().mean()
+      # proprioception ends with body linear velocity; undo feature scaling.
+      velocity = x[:, -1, -3:] * std[-3:] + mean[-3:]
+      loss = force_training_loss(
+        model(x.cuda()), y.cuda(), velocity.cuda(), motion_weight
+      )
       optimizer.zero_grad()
       loss.backward()
       torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -203,23 +216,48 @@ def main():
   teacher, weight = collect(
     args.mode, args.checkpoint, recipe["teacher_rollouts"], recipe["collection_envs"]
   )
+  motion_weight = recipe["zero_force_motion_weight"]
+  rounds = recipe["closed_loop_rounds"]
+  if not isinstance(rounds, int) or rounds < 2 or motion_weight < 0:
+    raise ValueError(
+      "calibration requires >=2 closed-loop rounds and nonnegative motion weight"
+    )
   if args.initial_estimator is None:
-    fit(teacher, path, recipe["estimator_epochs"], weight)
-  closed, _ = collect(
-    args.mode,
-    args.checkpoint,
-    recipe["closed_loop_rollouts"],
-    recipe["collection_envs"],
-    args.initial_estimator or path,
-  )
-  data = teacher + closed
+    fit(teacher, path, recipe["estimator_epochs"], weight, motion_weight)
+  data = list(teacher)
+  round_summaries = []
+  for round_index in range(rounds):
+    # The newly fitted student changes its own input distribution. Recollect
+    # under that student, preserving prior rounds and whole-trajectory splits.
+    control_estimator = args.initial_estimator if round_index == 0 else path
+    closed, _ = collect(
+      args.mode,
+      args.checkpoint,
+      recipe["closed_loop_rollouts"],
+      recipe["collection_envs"],
+      control_estimator or path,
+    )
+    for tr in closed:
+      tr["closed_loop_round"] = round_index + 1
+    data.extend(closed)
+    result = fit(data, path, recipe["estimator_epochs"], weight, motion_weight)
+    round_summaries.append(
+      dict(
+        round=round_index + 1,
+        control_estimator=str(control_estimator or path),
+        added_trajectories=len(closed),
+        total_trajectories=len(data),
+        test_nrmse=result["test_nrmse"],
+        zero_rmse_N=result["zero_rmse_N"],
+      )
+    )
   torch.save(data, out / f"metrics/calibration_{args.phase}.pt")
-  result = fit(data, path, recipe["estimator_epochs"], weight)
   result.update(
     policy=str(args.checkpoint),
     phase=args.phase,
     teacher_trajectories=len(teacher),
-    closed_loop_trajectories=len(closed),
+    closed_loop_trajectories=len(data) - len(teacher),
+    closed_loop_rounds=round_summaries,
     source_scenarios={
       source: dict(Counter(tr["scenario"] for tr in data if tr["source"] == source))
       for source in ("oracle", "estimated")

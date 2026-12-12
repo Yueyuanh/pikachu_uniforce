@@ -8,5 +8,7 @@
   "collection_envs": 32,
   "teacher_rollouts": 12,
   "closed_loop_rollouts": 12,
+  "closed_loop_rounds": 2,
+  "zero_force_motion_weight": 4.0,
   "estimator_epochs": 45
 }

@@ -1,5 +1,6 @@
 import json
 import math
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -115,3 +116,93 @@ def test_collection_covers_failure_directions_in_both_control_sources(
   assert (0, 21) in windows.indices
   assert (1, 21) not in windows.indices  # Contains the timeout at index 2.
   assert (1, 22) in windows.indices
+
+
+def test_training_emphasizes_zero_force_while_moving_without_changing_labels():
+  target = torch.tensor([[0.0, 0, 0], [0.0, 0, 0], [0.04, 0, 0]])
+  prediction = (target + 0.01).requires_grad_()
+  velocity = torch.tensor([[0.0, 0, 0], [0.05, 0, 0], [0.05, 0, 0]])
+  loss = calibrate.force_training_loss(prediction, target, velocity, 4.0)
+  loss.backward()
+  # Five times the gradient on the moving, released robot; stationary zero
+  # force and actual nonzero force retain their original supervision strength.
+  assert torch.allclose(prediction.grad[1], prediction.grad[0] * 5)
+  assert torch.allclose(prediction.grad[2], prediction.grad[0])
+  assert torch.allclose(loss, torch.tensor(0.0001 * 7 / 3))
+  rotated = velocity[:, [1, 0, 2]]
+  assert torch.allclose(
+    loss, calibrate.force_training_loss(prediction, target, rotated, 4.0)
+  )
+  assert torch.allclose(
+    calibrate.force_training_loss(prediction, target, velocity, 0),
+    (prediction - target).square().mean(),
+  )
+
+
+@pytest.mark.parametrize("use_initial", [False, True])
+def test_calibration_recollects_under_updated_student_and_keeps_prior_rounds(
+  monkeypatch, tmp_path, use_initial
+):
+  recipe = json.loads((calibrate.ROOT / "configs/adaptation.json").read_text())
+  assert recipe["closed_loop_rounds"] == 2
+  assert recipe["zero_force_motion_weight"] == 4.0
+  (tmp_path / "configs").mkdir()
+  (tmp_path / "configs/adaptation.json").write_text(json.dumps(recipe))
+  run = tmp_path / "logs/run"
+  initial = tmp_path / "initial.pt"
+  initial.write_text("initial")
+  argv = [
+    "calibrate",
+    "--mode",
+    "biped",
+    "--checkpoint",
+    "policy.pt",
+    "--run-dir",
+    str(run),
+  ]
+  if use_initial:
+    argv.extend(["--initial-estimator", str(initial)])
+  monkeypatch.setattr(sys, "argv", argv)
+  monkeypatch.setattr(calibrate, "ROOT", tmp_path)
+  controlled_by, fits = [], []
+
+  def collect(mode, checkpoint, count, num_envs, estimator=None):
+    generation = estimator.read_text() if estimator else "teacher"
+    controlled_by.append(generation)
+    return [
+      dict(
+        source="estimated" if estimator else "oracle",
+        scenario="reverse",
+        group=g,
+        generation=generation,
+      )
+      for g in range(8)
+    ], 120.0
+
+  def fit(data, path, epochs, weight, motion_weight):
+    fits.append([tr.copy() for tr in data])
+    assert motion_weight == 4.0
+    assert weight == 120.0
+    path.write_text(f"student_{len(fits)}")
+    return dict(test_nrmse=0.01, zero_rmse_N=0.1)
+
+  monkeypatch.setattr(calibrate, "collect", collect)
+  monkeypatch.setattr(calibrate, "fit", fit)
+  calibrate.main()
+  if use_initial:
+    assert controlled_by == ["teacher", "initial", "student_1"]
+    assert [len(data) for data in fits] == [16, 24]
+  else:
+    assert controlled_by == ["teacher", "student_1", "student_2"]
+    assert [len(data) for data in fits] == [8, 16, 24]
+  assert [tr.get("closed_loop_round", 0) for tr in fits[-1]] == (
+    [0] * 8 + [1] * 8 + [2] * 8
+  )
+  for round_id in (0, 1, 2):
+    assert {
+      tr["group"] for tr in fits[-1] if tr.get("closed_loop_round", 0) == round_id
+    } == set(range(8))
+  result = json.loads((run / "metrics/estimator_summary.json").read_text())
+  assert result["teacher_trajectories"] == 8
+  assert result["closed_loop_trajectories"] == 16
+  assert [r["total_trajectories"] for r in result["closed_loop_rounds"]] == [16, 24]
