@@ -1,6 +1,8 @@
 """Actor force curriculum with an independent true-force reward command."""
 
+import csv
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 
@@ -18,6 +20,7 @@ from .tasks import FollowCommand, FollowCommandCfg, admittance, env_cfg, heading
 @dataclass(kw_only=True)
 class AdaptCommandCfg(FollowCommandCfg):
   student_path: str = ""
+  trace_path: str = ""
   warmup_steps: int = 3600
   transition_steps: int = 21600
 
@@ -81,6 +84,43 @@ class AdaptCommand(FollowCommand):
     self.metrics["force_error_N"][ids] = (
       self.estimated_force_h[ids] - self.force_h[ids]
     ).norm(dim=-1)
+    step = self._env.common_step_counter
+    if self.cfg.trace_path and step % 50 == 0 and 0 in ids:
+      path = Path(self.cfg.trace_path)
+      first = not path.exists()
+      with path.open("a") as output:
+        writer = csv.writer(output)
+        if first:
+          writer.writerow(
+            [
+              "control_step",
+              "episode_time_s",
+              "alpha",
+              "fx_N",
+              "fy_N",
+              "fz_N",
+              "estimated_fx_N",
+              "estimated_fy_N",
+              "estimated_fz_N",
+              "truth_vx",
+              "truth_vy",
+              "truth_wz",
+              "input_vx",
+              "input_vy",
+              "input_wz",
+            ]
+          )
+        writer.writerow(
+          [
+            step,
+            self._env.episode_length_buf[0].item() * self._env.step_dt,
+            self.alpha,
+            *self.force_h[0].cpu().tolist(),
+            *self.estimated_force_h[0].cpu().tolist(),
+            *self.reference[0].cpu().tolist(),
+            *self.actor_reference[0].cpu().tolist(),
+          ]
+        )
 
 
 def actor_command(env, command_name="twist"):
@@ -145,7 +185,7 @@ def no_force_stillness(env):
   return quiet * (speed / 0.05).square().clamp_max(25)
 
 
-def adaptation_env_cfg(mode, student_path, total_steps, recipe):
+def adaptation_env_cfg(mode, student_path, total_steps, recipe, trace_path=""):
   if not (
     0 <= recipe["teacher_fraction"] < 1
     and 0 < recipe["transition_fraction"]
@@ -156,6 +196,7 @@ def adaptation_env_cfg(mode, student_path, total_steps, recipe):
   cfg.commands["twist"] = AdaptCommandCfg(
     **vars(cfg.commands["twist"]),
     student_path=str(student_path),
+    trace_path=str(trace_path),
     warmup_steps=int(total_steps * recipe["teacher_fraction"]),
     transition_steps=max(1, int(total_steps * recipe["transition_fraction"])),
   )

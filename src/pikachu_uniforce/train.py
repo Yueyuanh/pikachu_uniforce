@@ -72,6 +72,7 @@ def main():
         student_path=args.estimator,
         total_steps=args.iterations * rl_cfg(args.mode).num_steps_per_env,
         recipe=recipe,
+        trace_path=run / "metrics/adaptation_trace.csv",
       )
       if recipe
       else None
