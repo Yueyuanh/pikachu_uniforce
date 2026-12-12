@@ -54,8 +54,10 @@ def main():
     if args.initial_checkpoint
     else None,
     estimator=str(args.estimator) if args.estimator else None,
-    command=vars(args)
-    | {"run_dir": str(run), "resume": str(args.resume) if args.resume else None},
+    command={
+      key: str(value) if isinstance(value, Path) else value
+      for key, value in vars(args).items()
+    },
     start_time=datetime.now().astimezone().isoformat(),
   )
   write_json(run / "config/run.json", record)
