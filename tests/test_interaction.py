@@ -71,3 +71,23 @@ def test_play_guide_is_idempotent_and_keeps_training_record(tmp_path, monkeypatc
   assert text.count(play_records.START) == 1
   assert "model_1.pt" in text and "m/s" in text
   assert (run / "index.html").read_text().count('href="play.html"') == 1
+
+
+@pytest.mark.parametrize(
+  "mode, expected_x, expected_y",
+  [
+    ("biped", (-0.6, 0.8), (-0.5, 0.5)),
+    ("crawl", (-0.15, 0.5), (-0.08, 0.08)),
+  ],
+)
+def test_pretrain_ranges_work_with_relocated_local_inputs(
+  tmp_path, monkeypatch, mode, expected_x, expected_y
+):
+  source = play_records.ROOT / "inputs" / mode / "config/env.yaml"
+  target = tmp_path / "inputs" / mode / "config/env.yaml"
+  target.parent.mkdir(parents=True)
+  target.write_text(source.read_text())
+  monkeypatch.setattr(play_records, "ROOT", tmp_path)
+  ranges = play_records.load_pretrain_velocity_ranges(mode)
+  assert ranges["lin_vel_x"] == expected_x
+  assert ranges["lin_vel_y"] == expected_y

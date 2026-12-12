@@ -143,19 +143,16 @@ class InteractiveCommand(FollowCommand):
 
   def compose_velocity(self, ids):
     self.reference[ids] = self.default_velocity[ids] + self.force_response[ids]
-    self.reference[ids] = self.reference[ids].clamp(
-      -self.cfg.velocity_limit, self.cfg.velocity_limit
-    )
-    if self.cfg.mode == "crawl":
-      self.reference[ids, 0] = self.reference[ids, 0].clamp(
-        -0.12, self.cfg.velocity_limit
-      )
-      self.reference[ids, 1] = self.reference[ids, 1].clamp(-0.06, 0.06)
+    for axis, name in enumerate(("lin_vel_x", "lin_vel_y", "ang_vel_z")):
+      low, high = getattr(self.cfg.ranges, name)
+      self.reference[ids, axis] = self.reference[ids, axis].clamp(low, high)
     self.vel_command_b[ids] = self.reference[ids]
     self.is_standing_env[ids] = self.reference[ids, :2].norm(dim=-1) < 0.02
 
   def set_default_velocity(self, value):
     self.default_velocity[:, :2] = torch.as_tensor(value, device=self.device)
+    for axis, name in enumerate(("lin_vel_x", "lin_vel_y")):
+      self.default_velocity[:, axis].clamp_(*getattr(self.cfg.ranges, name))
     self.compose_velocity(torch.arange(self.num_envs, device=self.device))
 
   def clear_control(self):

@@ -19,6 +19,26 @@ def check(mode):
     )
   )
   try:
+    # Verify commands above the former 0.2 ceiling reach the policy environment.
+    app.queue.put(("default_velocity", (0.40, 0.0)))
+    app.process_requests()
+    app.step()
+    assert abs(app.cmd.command[0, 0].item() - 0.40) < 1e-6
+    for sign in (1, -1):
+      expected = torch.tensor(
+        [
+          app.velocity_ranges[name][0 if sign < 0 else 1]
+          for name in ("lin_vel_x", "lin_vel_y")
+        ],
+        device="cuda:0",
+      )
+      app.cmd.set_default_velocity(expected.tolist())
+      app.cmd.force_response[0, :2] = sign * 0.2
+      app.cmd.compose_velocity(torch.tensor([0], device="cuda:0"))
+      assert torch.allclose(app.cmd.command[0, :2], expected)
+    app.queue.put(("default_velocity", (0.0, 0.0)))
+    app.process_requests()
+    app.reset()
     i = int(app.global_ids[0])
     point = app.env.sim.data.xipos[0, i].cpu().numpy() + app.scene._scene_offset
     app.tether.start(i, point, point + np.array([0.06, 0, 0]), 777)

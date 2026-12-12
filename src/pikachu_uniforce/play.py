@@ -20,7 +20,12 @@ from mjlab.viewer.viser.scene import MjlabViserScene
 from .common import ROOT, git, make_runner, write_json
 from .estimator import OnlineEstimator
 from .interaction import InteractiveCommandCfg, MouseTether
-from .play_records import resolve_checkpoint, resolve_run, write_play_instructions
+from .play_records import (
+  load_pretrain_velocity_ranges,
+  resolve_checkpoint,
+  resolve_run,
+  write_play_instructions,
+)
 from .tasks import FollowEnv, env_cfg, heading_rotate
 
 SOURCES = {"仿真真实力": "oracle", "估计器的力": "estimated"}
@@ -43,7 +48,10 @@ class PlayApp:
     self.telemetry_time = 0.0
     self.scene_time = 0.0
     self.source = args.source
+    self.velocity_ranges = load_pretrain_velocity_ranges(args.mode)
     cfg = env_cfg(args.mode, play=True)
+    for name, limits in self.velocity_ranges.items():
+      setattr(cfg.commands["twist"].ranges, name, limits)
     cfg.scene.num_envs = 1
     cfg.seed = 42
     cfg.auto_reset = False
@@ -143,6 +151,8 @@ class PlayApp:
         if self.estimator_path.exists()
         else None,
         initial_source=args.source,
+        velocity_ranges=self.velocity_ranges,
+        velocity_range_source=f"inputs/{args.mode}/config/env.yaml:commands.twist.ranges",
         port=args.port,
         control_dt=self.env.step_dt,
         force_units="N; heading XYZ, Euclidean norm",
@@ -192,18 +202,19 @@ class PlayApp:
       lambda _: self.queue.put(("source", SOURCES[self.source_select.value]))
     )
     with gui.add_folder("默认行走速度"):
-      crawl = self.args.mode == "crawl"
+      vx_min, vx_max = self.velocity_ranges["lin_vel_x"]
+      vy_min, vy_max = self.velocity_ranges["lin_vel_y"]
       self.default_vx = gui.add_slider(
         "前进 vx (m/s)",
-        min=-0.12 if crawl else -0.2,
-        max=0.2,
+        min=vx_min,
+        max=vx_max,
         step=0.01,
         initial_value=0.0,
       )
       self.default_vy = gui.add_slider(
         "左移 vy (m/s)",
-        min=-0.06 if crawl else -0.2,
-        max=0.06 if crawl else 0.2,
+        min=vy_min,
+        max=vy_max,
         step=0.01,
         initial_value=0.0,
       )
@@ -217,6 +228,7 @@ class PlayApp:
         lambda _: self.queue.put(("default_velocity", (0.0, 0.0)))
       )
       gui.add_markdown(
+        f"父模型范围：vx [{vx_min:g}, {vx_max:g}]、vy [{vy_min:g}, {vy_max:g}] m/s。来源：`inputs/{self.args.mode}/config/env.yaml`。\n\n"
         "例如 vx=0.10，再向后拖动测试阻挡。目标速度=默认速度+外力响应，并按姿态限幅。"
       )
     with gui.add_folder("模型与播放", expand_by_default=False):

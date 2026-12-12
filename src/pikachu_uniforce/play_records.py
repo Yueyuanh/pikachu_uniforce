@@ -2,13 +2,31 @@
 
 import html
 import json
+import math
 import shlex
 from pathlib import Path
+
+import yaml
 
 from .common import ROOT, write_json
 
 START = "<!-- uniforce-play:start -->"
 END = "<!-- uniforce-play:end -->"
+
+
+def load_pretrain_velocity_ranges(mode):
+  path = ROOT / "inputs" / mode / "config/env.yaml"
+  config = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+  ranges = config["commands"]["twist"]["ranges"]
+  result = {}
+  for name in ("lin_vel_x", "lin_vel_y", "ang_vel_z"):
+    low, high = map(float, ranges[name])
+    if not (
+      math.isfinite(low) and math.isfinite(high) and low <= 0 <= high and low < high
+    ):
+      raise ValueError(f"invalid pretrain velocity range {name}: {ranges[name]}")
+    result[name] = (low, high)
+  return result
 
 
 def resolve_run(mode, run_dir=None):
@@ -65,7 +83,7 @@ def write_play_instructions(run):
     block += f"估计器输入启动：\n\n```bash\n{command} --source estimated\n```\n\n"
   block += (
     "浏览器打开程序显示的地址。机器人表面左键拖动施力，松开清零；空白处拖动旋转相机。"
-    "侧栏可调默认 vx/vy，设 vx=0.10 m/s 后反向拖动可测试阻挡；默认速度归零可恢复跟随外力。侧栏切换真实力/估计力，查看施加力/估计力大小（N）、求解的水平目标速度大小与实际速度（m/s）；可暂停、重置、选择同 run 的 checkpoint。"
+    "侧栏默认 vx/vy 与最终目标按父模型 config/env.yaml 的命令范围限幅；可调默认 vx/vy，设 vx=0.10 m/s 后反向拖动可测试阻挡；默认速度归零可恢复跟随外力。侧栏切换真实力/估计力，查看施加力/估计力大小（N）、求解的水平目标速度大小与实际速度（m/s）；可暂停、重置、选择同 run 的 checkpoint。"
     "两种力都先经过同一导纳，再形成行走网络的速度输入。\n\n"
     "该播放用于交互诊断，训练/评估原始结果保留。估计器按躯干挂点训练，其他部位属于泛化测试。"
     "新会话 CSV 在 `metrics/play_*.csv`，事件与元数据在 `evaluation/play/`。\n" + END
