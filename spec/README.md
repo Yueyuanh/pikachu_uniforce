@@ -76,3 +76,5 @@ run README 和脚本注释只作为事实记录，不再是规则来源，也不
 UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer-appearance.md#uniforce-交互播放2026-12-12)。
 
 2026-12-12：交互播放补充默认水平速度及阻挡测试显示，见 viewer-appearance.md。
+
+2026-12-12：viewer-appearance 交互契约 v0.2，默认速度与最终目标按父模型 YAML 范围读取。
