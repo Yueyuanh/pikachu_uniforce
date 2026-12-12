@@ -23,3 +23,5 @@ HUD QA：首个 forward 抽帧的箭头被躯干遮挡，显示改为指向施�
 视频样片：四足 E04 evaluation/video/fixed__hud_preview_oracle__forward.mp4。ffprobe 核实 H.264、1280×720、50/1、500 帧、10.000 秒；逐帧 frame_samples 500 条，外力区间和状态末时间匹配，3 秒抽帧确认橙色推力箭头及力/速度 HUD 可见。报告入口已重新生成。
 
 后台 pikachu-uniforce.service 已启动 workflow v2，先补录 E04 的 HUD 对照，已进入 crawl_e05_calibrate_before；随后继续闭环学生校准、512 环境 ×1500 更新的真实/估计力课程、再校准与完整评估。新模型尚未完成验收。状态与阶段日志继续写 logs/operations，原状态保存在 status_before_closed_loop.json。
+
+正式训练确认：首轮四足校准完成，教师/估计闭环各 128 条轨迹，留出分量 RMSE 0.34197 N、无力分量 RMSE 0.26190 N。2026-12-12 15:26 已确认 crawl_e05_train 持续更新，512 环境、1500 次更新，模型代码 3c5366af6d76f6fcb693a38d00dcd692074bf58f；GPU 显存约 1.5 GiB，单次更新约 0.9 秒，状态无错误。独立完整评估尚未进行。监督器修正已包括末轮 Codex 效果复核，以及每次自动修改后的对应姿态 GPU 合同检查。
