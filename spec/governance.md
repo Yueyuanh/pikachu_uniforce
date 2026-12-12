@@ -109,3 +109,5 @@ viewer-appearance.md 新增 UniForce 单环境鼠标点力、力源切换、显�
 2026-12-12：用户确认允许读取工程 inputs 内 YAML，并明确授权 inputs 随 GitHub 仓库上传。force-follow v0.2 放行指定两份父 checkpoint 与配置分发；无需运行时读取工作区外的原 pre_train 文件，沿用本任务禁止文件摘要的例外。
 
 2026-12-12：新增 closed-loop-iteration v0.1；用户明确要求接入估计后继续校准和混合训练、视频 HUD、限定目录清理与 Codex 闭环。替代旧失败后无改动重跑流程，保留 force-follow-v1 验收阈值。引入明确标记的 GPU 本体历史学生估计器以支撑批量 PPO，保留 CPU 混合估计器历史对照。
+
+2026-12-12：HUD 抽帧发现向前力的箭头被机身遮挡；closed-loop-iteration v0.1 澄清为箭头指向施力点、箭尾从负力方向伸出，保持世界力方向一致。
