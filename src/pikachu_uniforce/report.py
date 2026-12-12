@@ -85,6 +85,10 @@ def main():
   )
   print("Report", run / "index.html")
 
+  from .play_records import write_play_instructions
+
+  write_play_instructions(run)
+
 
 if __name__ == "__main__":
   main()

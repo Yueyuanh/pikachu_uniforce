@@ -24,3 +24,5 @@ systemctl --user start pikachu-uniforce.service
 本机已设置用户 linger，并安装/启用 systemd 服务。服务配置备份为 `configs/pikachu-uniforce.service`，其中路径对应本机；换机器时改为新工程路径后安装。
 
 已验证的小规模训练：四足 16 环境、10 PPO 更新、保存/加载成功；正式 pilot 配置仍为 2048 环境 × 3000 更新。固定协议单项前向验证保留在 `logs/validation_frozen/`，它用于运行管线检查。
+
+2026-12-12 新增：交互播放、默认速度和阻挡测试见 [interactive_play.md](interactive_play.md)。两个 Viser 播放服务独立于训练监督器。
