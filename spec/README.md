@@ -74,3 +74,5 @@ run README 和脚本注释只作为事实记录，不再是规则来源，也不
 新增 [能力 A 实施规范](force-follow.md)，记录本次用户指定工程范围、两份父模型、训练与监督流程。其余主题规范为 mjlab 基线快照，来源见 vendor_manifest.json。
 
 UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer-appearance.md#uniforce-交互播放2026-12-12)。
+
+2026-12-12：交互播放补充默认水平速度及阻挡测试显示，见 viewer-appearance.md。
