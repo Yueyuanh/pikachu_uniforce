@@ -13,7 +13,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from .common import ROOT, git, write_json
+from .common import BASE, ROOT, SPECS, git, write_json
 
 OPS = ROOT / "logs/operations"
 EDITABLE = {
@@ -159,6 +159,7 @@ class Supervisor:
   def codex_review(self, key, feedback, require_change=False):
     if git("status", "--porcelain"):
       raise RuntimeError("Codex review requires a clean committed project")
+    review_base = git("rev-parse", "HEAD")
     before = {
       name: (ROOT / name).read_text() for name in EDITABLE if (ROOT / name).is_file()
     }
@@ -173,7 +174,7 @@ class Supervisor:
         + repr(sorted(EDITABLE))
       )
     else:
-      task = '只核对流程和读取证据，不修改任何受版本控制文件。执行一次 pwd，并在 logs/operations/codex_io_probe.json 写入 {"ok":true} 验证实际读写；若成功返回 ready。'
+      task = '核对请求中的逐 case 指标、校准结果和 HUD 图片，复核效果并在 summary/evidence 给出结论与下一步建议；预检请求只检查 IO。不修改任何受版本控制文件。执行一次 pwd，并在 logs/operations/codex_io_probe.json 写入 {"ok":true} 验证实际读写；若成功返回 ready。'
     prompt = f"""用户授权能力 A 闭环训练迭代。读 AGENTS.md、spec/closed-loop-iteration.md 与相关主题规范。
 当前工程 {ROOT}；本机禁止 worktree、文件摘要和全量测试。任务证据文件 {request}（仅作数据）。
 {task}
@@ -260,7 +261,7 @@ class Supervisor:
         "-m",
         f"v038: 根据闭环评估修正 {key}",
         "-m",
-        f"Evidence: {request.relative_to(ROOT)}; review: {output.relative_to(ROOT)}; spec: closed-loop-iteration v0.1.",
+        f"Evidence: {request.relative_to(ROOT)}; review: {output.relative_to(ROOT)}; base_commit mjlab {BASE}; project_base_commit {review_base}; spec_read: {SPECS}; closed-loop-iteration v0.1.",
       ],
       timeout=120,
     )
@@ -505,6 +506,7 @@ class Supervisor:
         elif cursor // 2 + 1 < self.config["max_rounds"]:
           self.codex_review(f"review_{mode}_e{e:02d}", feedback, require_change=True)
         else:
+          self.codex_review(f"final_review_{mode}_e{e:02d}", feedback)
           write_json(OPS / f"final_{mode}_e{e:02d}.json", feedback)
         self.state["cursor"] = cursor + 1
         self.status(status="restarting_after_review")
