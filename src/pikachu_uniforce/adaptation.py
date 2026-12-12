@@ -1,5 +1,6 @@
 """Actor force curriculum with an independent true-force reward command."""
 
+import copy
 import csv
 from dataclasses import dataclass
 from pathlib import Path
@@ -193,6 +194,10 @@ def adaptation_env_cfg(mode, student_path, total_steps, recipe, trace_path=""):
   ):
     raise ValueError("curriculum must retain at least 10% fully estimated control")
   cfg = env_cfg(mode)
+  # Parent actor/critic groups share some term objects (including command).
+  # Isolate actor edits so the critic retains the true-force command even at
+  # alpha=1, when the actor is entirely controlled by the estimated force.
+  cfg.observations["actor"] = copy.deepcopy(cfg.observations["actor"])
   cfg.commands["twist"] = AdaptCommandCfg(
     **vars(cfg.commands["twist"]),
     student_path=str(student_path),
