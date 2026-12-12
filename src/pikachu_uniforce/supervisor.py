@@ -252,6 +252,19 @@ class Supervisor:
     self.command(
       key + "_tests", ["uv", "run", "--no-sync", "pytest", "-q", *tests], timeout=600
     )
+    self.command(
+      key + "_gpu_contract",
+      [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "scripts/tools/check_closed_loop.py",
+        "--mode",
+        feedback["mode"],
+      ],
+      timeout=900,
+    )
     self.command(key + "_stage", ["git", "add", "--", *sorted(changed)], timeout=120)
     self.command(
       key + "_commit",
