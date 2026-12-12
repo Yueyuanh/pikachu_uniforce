@@ -1,0 +1,82 @@
+seed: 42
+num_steps_per_env: 24
+max_iterations: 1000
+obs_groups:
+  actor: !!python/tuple
+  - actor
+  critic: !!python/tuple
+  - critic
+save_interval: 250
+experiment_name: pikachu_v038/velocity-flat/biped-stand-hold-e08-23dof/3-pilot
+run_name: E08-R01-26-11-30
+logger: tensorboard
+wandb_project: pikachu-v038-biped-stand-hold-e08
+wandb_tags: !!python/tuple
+- v038
+- E08
+- stand-hold
+- constants-pose
+- protected-residual-actor
+- original-pretrain
+- fresh-critic
+resume: false
+load_run: null
+load_checkpoint: null
+clip_actions: null
+upload_model: false
+export_onnx: false
+class_name: OnPolicyRunner
+actor:
+  hidden_dims: !!python/tuple
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: true
+  cnn_cfg: null
+  distribution_cfg:
+    class_name: GaussianDistribution
+    init_std: 1.0
+    std_type: scalar
+  rnn_type: null
+  rnn_hidden_dim: 256
+  rnn_num_layers: 1
+  class_name: mjlab.tasks.velocity.config.pikachu_v038.stand_hold_runner:HoldActor
+critic:
+  hidden_dims: !!python/tuple
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: true
+  cnn_cfg: null
+  distribution_cfg: null
+  rnn_type: null
+  rnn_hidden_dim: 256
+  rnn_num_layers: 1
+  class_name: MLPModel
+algorithm:
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  learning_rate: 3.0e-05
+  schedule: adaptive
+  gamma: 0.99
+  lam: 0.95
+  entropy_coef: 0.0
+  desired_kl: 0.01
+  max_grad_norm: 1.0
+  value_loss_coef: 1.0
+  use_clipped_value_loss: true
+  clip_param: 0.2
+  normalize_advantage_per_mini_batch: false
+  optimizer: adam
+  share_cnn_encoders: false
+  symmetry_cfg:
+    data_augmentation_func: mjlab.tasks.velocity.config.pikachu_v038.stand_hold_runner:hold_augmentation
+    use_data_augmentation: true
+    use_mirror_loss: true
+    mirror_loss_coeff: 0.05
+  class_name: PPO
+source_checkpoint: /home/finnox-4090/RL/Pikachu/mjlab_pikachu/pre_train/rsl_rl/pikachu_v0375/velocity-flat/biped-v037-source-e03-23dof/E03-R01-26-11-17/model_4997.pt
+source_sha256: 50bb351621b9fbcd4ad603db9615700070177c9392d30c046d7fda88abc3a397
+use_run_layout: true

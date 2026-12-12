@@ -4,7 +4,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 logs/
-inputs/
 .warp_cache/
 *.pt
 *.onnx
@@ -12,3 +11,6 @@ inputs/
 *.npz
 wandb/
 MUJOCO_LOG.TXT
+
+!/inputs/biped/parent.pt
+!/inputs/crawl/parent.pt

@@ -19,7 +19,7 @@ systemctl --user start pikachu-uniforce.service
 
 文件摘要按用户要求省略。训练先做 oracle 力教师，估计器闭环结果单独显示。当前估计器是名义 CPU GMO、几何接触、受摩擦约束 QP、20 帧小型 TCN 残差的研发实现，挂点先固定为躯干；拉手估计属于留出工况。准确度和实时耗时均待评估。
 
-父模型保存在忽略入库的 `inputs`，从原目录逐文件复制；仓库重建时先恢复用户指定两个模型与配置，再运行。Python 环境本机通过 `.venv` 链接复用；`PYTHONPATH=src` 固定本工程代码。
+父模型及配置保存在随仓库提交的 `inputs`（2026-12-12 用户授权），clone 后即可获得两套父输入。原始 pre_train 路径保留作来源记录，播放速度范围读取本工程 inputs 内的 YAML。Python 环境本机通过 `.venv` 链接复用；`PYTHONPATH=src` 固定本工程代码。
 
 本机已设置用户 linger，并安装/启用 systemd 服务。服务配置备份为 `configs/pikachu-uniforce.service`，其中路径对应本机；换机器时改为新工程路径后安装。
 
