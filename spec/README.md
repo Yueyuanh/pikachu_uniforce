@@ -80,3 +80,5 @@ UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer
 2026-12-12：viewer-appearance 交互契约 v0.2，默认速度与最终目标按父模型 YAML 范围读取。
 
 2026-12-12：force-follow v0.2，指定父模型 inputs 随代码分发到用户指定 GitHub 仓库。
+
+2026-12-12：新增 [closed-loop-iteration.md](closed-loop-iteration.md) v0.1，定义能力 A 校准、估计力课程、视频 HUD 与受监督迭代。

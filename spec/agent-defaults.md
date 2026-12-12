@@ -48,3 +48,5 @@
 ## 本工程能力 A
 
 用户指定范围与能力 A 入口见 [force-follow.md](force-follow.md)。执行前优先读取。
+
+能力 A 的闭环校准、持续训练、Codex 介入、视频 HUD 或重复日志清理：另读 [closed-loop-iteration.md](closed-loop-iteration.md)。

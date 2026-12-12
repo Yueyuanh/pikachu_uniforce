@@ -107,3 +107,5 @@ viewer-appearance.md 新增 UniForce 单环境鼠标点力、力源切换、显�
 2026-12-12：用户指出交互默认速度误用了力跟随 0.2 m/s 限幅，viewer-appearance 交互契约 v0.2 修正为父模型 YAML 的命令范围；替代此前交互“现有速度范围”含糊表述，仅放宽播放默认速度与最终指令范围，保留原训练和外力导纳响应设置。
 
 2026-12-12：用户确认允许读取工程 inputs 内 YAML，并明确授权 inputs 随 GitHub 仓库上传。force-follow v0.2 放行指定两份父 checkpoint 与配置分发；无需运行时读取工作区外的原 pre_train 文件，沿用本任务禁止文件摘要的例外。
+
+2026-12-12：新增 closed-loop-iteration v0.1；用户明确要求接入估计后继续校准和混合训练、视频 HUD、限定目录清理与 Codex 闭环。替代旧失败后无改动重跑流程，保留 force-follow-v1 验收阈值。引入明确标记的 GPU 本体历史学生估计器以支撑批量 PPO，保留 CPU 混合估计器历史对照。
