@@ -61,6 +61,18 @@ def test_tracking_reward_heading_invariance_and_zero_force_stop():
   assert 0 < expected[1] < 1
 
 
+@pytest.mark.parametrize("target", [(0.2, 0), (-0.2, 0), (0, 0.2), (0.2, 0.2)])
+def test_tracking_rewards_small_startup_and_reversal_progress(target):
+  truth = torch.tensor([[*target, 0.0]])
+  # A 5% improvement must be visible to PPO even far from the target. Cover
+  # initial standing and reversal from motion opposite to the true command.
+  for fraction in (0.0, -1.0):
+    initial = true_velocity_tracking(tracking_env(truth * fraction, truth))
+    progress = true_velocity_tracking(tracking_env(truth * (fraction + 0.05), truth))
+    assert (progress - initial).item() > (0.003 if fraction == 0 else 0.0005)
+    assert 0 < initial.item() < progress.item() < 1
+
+
 @pytest.mark.parametrize("mode", ["crawl", "biped"])
 def test_adaptation_installs_truth_reward_and_retains_estimated_tail(mode):
   recipe = json.loads((ROOT / "configs/adaptation.json").read_text())

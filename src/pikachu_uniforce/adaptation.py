@@ -176,7 +176,10 @@ def true_velocity_tracking(env, sigma=0.06):
     :, :2
   ]
   truth = env.command_manager.get_command("twist")[:, :2]
-  return torch.exp(-(actual - truth).square().sum(-1) / sigma**2)
+  # Keep a useful reward difference while starting or reversing at 0.2 m/s.
+  # The exponential kernel is nearly flat there with sigma=0.06. This bounded
+  # kernel retains the same truth target and gives partial progress credit.
+  return 1 / (1 + (actual - truth).square().sum(-1) / sigma**2)
 
 
 def no_force_stillness(env):
