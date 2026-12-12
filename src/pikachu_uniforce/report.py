@@ -51,14 +51,21 @@ def main():
   ]
   if summaries:
     fig, ax = plt.subplots(figsize=(9, 4))
-    ax.plot(
-      [int(x["label"].split("_")[-1]) for x in summaries],
-      [
-        x["mean_rmse_mps"] if x["mean_rmse_mps"] is not None else float("nan")
-        for x in summaries
-      ],
-      marker="o",
-    )
+    for source in sorted({x.get("source", "oracle") for x in summaries}):
+      group = sorted(
+        (x for x in summaries if x.get("source", "oracle") == source),
+        key=lambda x: int(x["label"].split("_")[1]),
+      )
+      ax.plot(
+        [int(x["label"].split("_")[1]) for x in group],
+        [
+          x["mean_rmse_mps"] if x["mean_rmse_mps"] is not None else float("nan")
+          for x in group
+        ],
+        marker="o",
+        label=source,
+      )
+    ax.legend()
     ax.set(
       xlabel="Checkpoint iteration",
       ylabel="Velocity RMSE (m/s)",
