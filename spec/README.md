@@ -78,3 +78,5 @@ UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer
 2026-12-12：交互播放补充默认水平速度及阻挡测试显示，见 viewer-appearance.md。
 
 2026-12-12：viewer-appearance 交互契约 v0.2，默认速度与最终目标按父模型 YAML 范围读取。
+
+2026-12-12：force-follow v0.2，指定父模型 inputs 随代码分发到用户指定 GitHub 仓库。
