@@ -6,7 +6,7 @@
   "stillness_weight": 0.5,
   "learning_rate": 0.00005,
   "collection_envs": 32,
-  "teacher_rollouts": 4,
-  "closed_loop_rollouts": 4,
+  "teacher_rollouts": 12,
+  "closed_loop_rollouts": 12,
   "estimator_epochs": 45
 }

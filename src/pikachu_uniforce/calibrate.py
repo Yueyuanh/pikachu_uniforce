@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import math
+from collections import Counter
 from pathlib import Path
 
 import torch
@@ -11,6 +13,23 @@ from torch.utils.data import DataLoader, Dataset
 from .common import ROOT, make_env, make_runner, write_json
 from .estimator import ResidualTCN, proprioception
 from .tasks import heading_rotate
+
+# Repeat the same coverage in teacher and estimated control. Fixed directions are
+# world-frame forces; the label still uses the heading at the interval end.
+COLLECTION_CASES = (
+  ("random", None),
+  ("no_force", (0, 0, 0, "no_force")),
+  ("backward", (math.pi, 0.04, 0, "backward")),
+  ("right", (-math.pi / 2, 0.04, 0, "right")),
+  ("reverse", (0, 0.04, 0, "reverse")),
+  ("pulse", (0, 0.04, 0, "pulse")),
+  ("forward", (0, 0.04, 0, "forward")),
+  ("left", (math.pi / 2, 0.04, 0, "left")),
+  ("diagonal", (math.pi / 4, 0.04, 0, "diagonal")),
+  ("rope", (0, 0.04, 0, "rope")),
+  ("random", None),
+  ("no_force", (0, 0, 0, "no_force")),
+)
 
 
 @torch.inference_mode()
@@ -28,12 +47,7 @@ def collect(mode, checkpoint, count, num_envs, estimator=None):
   try:
     for rollout in range(count):
       cmd = env.command_manager.get_term("twist")
-      scenario = ("random", "no_force", "reverse", "pulse")[rollout % 4]
-      cmd.fixed_case = (
-        None
-        if scenario == "random"
-        else (0, 0 if scenario == "no_force" else 0.04, 0, scenario)
-      )
+      scenario, cmd.fixed_case = COLLECTION_CASES[rollout % len(COLLECTION_CASES)]
       obs, _ = env.reset(seed=1000 + rollout + (100 if estimator else 0))
       obs = TensorDict(obs, batch_size=[num_envs])
       xs, ys, valid = [], [], []
@@ -206,6 +220,10 @@ def main():
     phase=args.phase,
     teacher_trajectories=len(teacher),
     closed_loop_trajectories=len(closed),
+    source_scenarios={
+      source: dict(Counter(tr["scenario"] for tr in data if tr["source"] == source))
+      for source in ("oracle", "estimated")
+    },
     sample_hz=50,
     feature_frame="body proprioception; labels end-of-interval heading",
     split="entire environment trajectories: group 0-5 train, 6 validation, 7 test",
