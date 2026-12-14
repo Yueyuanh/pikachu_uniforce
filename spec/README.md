@@ -84,3 +84,5 @@ UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer
 2026-12-12：新增 [closed-loop-iteration.md](closed-loop-iteration.md) v0.1，定义能力 A 校准、估计力课程、视频 HUD 与受监督迭代。
 
 2026-12-12：闭环视频箭头按 QA 反馈改为指向挂点的推力箭头，减少机身遮挡。
+
+2026-12-14：新增 [history-force-estimation.md](history-force-estimation.md) v0.1，定义 UniFP 历史估计、冻结原策略与本次日志整理。

@@ -111,3 +111,5 @@ viewer-appearance.md 新增 UniForce 单环境鼠标点力、力源切换、显�
 2026-12-12：新增 closed-loop-iteration v0.1；用户明确要求接入估计后继续校准和混合训练、视频 HUD、限定目录清理与 Codex 闭环。替代旧失败后无改动重跑流程，保留 force-follow-v1 验收阈值。引入明确标记的 GPU 本体历史学生估计器以支撑批量 PPO，保留 CPU 混合估计器历史对照。
 
 2026-12-12：HUD 抽帧发现向前力的箭头被机身遮挡；closed-loop-iteration v0.1 澄清为箭头指向施力点、箭尾从负力方向伸出，保持世界力方向一致。
+
+2026-12-14：用户确认改走 UniFP 历史估力路线并保留原步态。新增 history-force-estimation v0.1，后续冻结 inputs 低层并排除力矩/真值速度输入；旧 E01–E07 保持历史身份。按用户授权集中 HTML，并清理完成的 smoke 和指定旧采集张量，保留评估时序、模型和最终诊断数据。
