@@ -2,7 +2,7 @@
 
 本机入口：`scripts/pipelines/run_force_follow.sh`。代码、配置、父模型副本和所有新产物位于本工程，原 mjlab_pikachu 保持原样。
 
-监督状态：`logs/operations/status.json`，每 10 秒更新。阶段日志：`logs/operations/*.log`。训练内部状态在对应 run 的 `config/run.json`。评估页面为 run 下的 `selected_oracle_evaluation.html` 和 `selected_estimated_evaluation.html`，保留失败片段与 CSV。
+监督状态：`logs/operations/status.json`，每 10 秒更新。阶段日志：`logs/operations/*.log`。训练内部状态在对应 run 的 `config/run.json`。评估统一入口为 `logs/rsl_rl/pikachu_v038/interaction-flat/index.html`；详细页面在各 run 的 `report/html/selected_oracle_evaluation.html` 和 `report/html/selected_estimated_evaluation.html`，保留失败片段与 CSV。
 
 运行程序由 systemd 用户服务 `pikachu-uniforce.service` 承载，脱离 VS Code 进程。命令：
 

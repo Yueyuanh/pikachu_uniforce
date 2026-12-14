@@ -353,11 +353,15 @@ def main():
     )
     for r in results
   )
-  (out / f"{args.label}_evaluation.html").write_text(
+  from .report_catalog import write_page
+
+  write_page(
+    out,
+    f"{args.label}_evaluation.html",
     '<!doctype html><meta charset="utf-8"><title>Pikachu force follow</title>'
     "<style>body{font:16px system-ui;max-width:1000px;margin:40px auto;background:#f6f7fb}img,video{display:block;max-width:100%;margin:16px 0}</style>"
     f"<h1>{args.mode}: {html.escape(args.label)}</h1><p>Protocol force-follow-v1; source={args.source}; passed={summary['passed']}</p>"
-    + cards
+    + cards,
   )
   print(json.dumps(summary))
 

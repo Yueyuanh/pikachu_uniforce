@@ -63,14 +63,15 @@ def test_play_guide_is_idempotent_and_keeps_training_record(tmp_path, monkeypatc
     json.dumps(dict(mode="crawl", last_checkpoint="checkpoints/model_1.pt"))
   )
   (run / "README.md").write_text("Original training record.\n")
-  (run / "index.html").write_text("<h1>Evaluation</h1>")
+  (run / "report/html").mkdir(parents=True)
+  (run / "report/html/index.html").write_text("<h1>Evaluation</h1>")
   for _ in range(2):
     assert play_records.write_play_instructions(run)
   text = (run / "README.md").read_text()
   assert text.startswith("Original training record.")
   assert text.count(play_records.START) == 1
   assert "model_1.pt" in text and "m/s" in text
-  assert (run / "index.html").read_text().count('href="play.html"') == 1
+  assert (run / "report/html/index.html").read_text().count('href="play.html"') == 1
 
 
 @pytest.mark.parametrize(

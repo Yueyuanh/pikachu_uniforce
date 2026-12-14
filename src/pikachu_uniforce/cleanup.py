@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .common import ROOT, write_json
+from .report_catalog import page_dir
 
 
 def plan_cleanup(root=ROOT):
@@ -92,7 +93,7 @@ def apply_cleanup(plan, root=ROOT):
       e["path"].endswith(".mp4") and (root / e["path"]).is_relative_to(run)
       for e in plan
     )
-    for html in run.glob("*_evaluation.html") if removed_video else []:
+    for html in page_dir(run).glob("*_evaluation.html") if removed_video else []:
       import re
 
       text = re.sub(

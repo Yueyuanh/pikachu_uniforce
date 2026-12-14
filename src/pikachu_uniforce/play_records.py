@@ -105,14 +105,18 @@ def write_play_instructions(run):
       estimated_command=command + " --source estimated" if estimator.exists() else None,
     ),
   )
-  (run / "play.html").write_text(
+  from .report_catalog import page_dir, write_page
+
+  write_page(
+    run,
+    "play.html",
     '<!doctype html><meta charset="utf-8"><title>Viser 播放</title>'
     "<style>body{font:16px system-ui;max-width:1000px;margin:40px auto}pre{white-space:pre-wrap;background:#eee;padding:20px}</style>"
     "<h1>Viser 交互播放</h1><p>在 pikachu_uniforce 根目录运行下面命令，然后打开终端显示的本机地址。</p><pre>"
     + html.escape(command + " --source oracle")
-    + "</pre><p>鼠标拖动机器人表面施力；侧栏设置默认 vx/vy 测试阻挡，切换真实力/估计力、暂停、重置和选择权重。显示力大小（N）、默认速度、外力速度变化、最终目标和实际速度（m/s）。</p>"
+    + "</pre><p>鼠标拖动机器人表面施力；侧栏设置默认 vx/vy 测试阻挡，切换真实力/估计力、暂停、重置和选择权重。显示力大小（N）、默认速度、外力速度变化、最终目标和实际速度（m/s）。</p>",
   )
-  index = run / "index.html"
+  index = page_dir(run) / "index.html"
   if index.exists() and 'href="play.html"' not in index.read_text():
     index.write_text(
       index.read_text() + '\n<p><a href="play.html">交互播放说明（Viser）</a></p>\n'

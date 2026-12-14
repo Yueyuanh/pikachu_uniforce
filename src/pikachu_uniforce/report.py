@@ -10,6 +10,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
+from .report_catalog import build_catalog, page_dir, write_page
+
 
 def main():
   p = argparse.ArgumentParser()
@@ -76,25 +78,29 @@ def main():
     plt.close(fig)
   links = "".join(
     f'<li><a href="{x.name}">{x.stem}</a></li>'
-    for x in sorted(run.glob("*_evaluation.html"))
+    for x in sorted(page_dir(run).glob("*_evaluation.html"))
   )
   imgs = "".join(
     f'<img width="900" src="report/figures/{x.name}">'
     for x in sorted(figures.glob("[TC]*.png"))
   )
-  (run / "index.html").write_text(
+  write_page(
+    run,
+    "index.html",
     '<!doctype html><meta charset="utf-8"><title>Pikachu UniForce</title>'
     "<style>body{font:16px system-ui;margin:40px auto;max-width:1000px}img{max-width:100%}</style>"
     "<h1>能力 A 训练与评估</h1><p>结果以各评估页及 metrics 原始记录为准。</p><ul>"
     + links
     + "</ul>"
-    + imgs
+    + imgs,
   )
-  print("Report", run / "index.html")
+  print("Report", page_dir(run) / "index.html")
 
   from .play_records import write_play_instructions
 
   write_play_instructions(run)
+  if run.parents[2].name == "interaction-flat":
+    build_catalog(run.parents[2])
 
 
 if __name__ == "__main__":
