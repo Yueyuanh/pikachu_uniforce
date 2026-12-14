@@ -86,3 +86,5 @@ UniForce 实时交互播放与 run 日志入口见 [viewer-appearance.md](viewer
 2026-12-12：闭环视频箭头按 QA 反馈改为指向挂点的推力箭头，减少机身遮挡。
 
 2026-12-14：新增 [history-force-estimation.md](history-force-estimation.md) v0.1，定义 UniFP 历史估计、冻结原策略与本次日志整理。
+
+2026-12-14：history-force-estimation v0.2，按用户要求将新路线放入 unifp/，固定 E1/E2/E3 功能阶段，失败在当前阶段增加 R，采用 E1-R1 短名称。

@@ -52,3 +52,5 @@
 能力 A 的闭环校准、持续训练、Codex 介入、视频 HUD 或重复日志清理：另读 [closed-loop-iteration.md](closed-loop-iteration.md)。
 
 能力 A 后续 UniFP 历史估力、冻结父策略、2026-12-14 日志整理：另读 [history-force-estimation.md](history-force-estimation.md)，该主题优先于旧 campaign 的低层微调设置。
+
+新路线目录与 E1/E2/E3、同阶段 R 重试以 history-force-estimation v0.2 为准，旧实验递增规则仅用于旧 campaign。

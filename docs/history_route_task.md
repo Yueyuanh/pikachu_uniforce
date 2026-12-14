@@ -20,3 +20,8 @@ spec_read：工作区 mjlab/spec/agent-defaults.md；本工程 spec/agent-defaul
 页面生成器同步调整，避免以后再次散落。未改变历史指标或训练代码；本次跳过训练阶段，使用目录/引用检查、页面生成和目标测试验证。
 
 规范与计划提交：b8e830e。工具提交：27b7fdf。145 个历史 HTML 已集中，新增 1 个总览；所有本地链接检查通过，run 根无散落 HTML。实际重新生成双足 E07 报告成功，9 项相关测试及 Ruff、git diff --check 通过。
+
+
+2026-12-14 用户修正阶段语义：本轮 base_commit（mjlab）仍为 513e1beb17c9c9c8210d5384100a80c956e6e1e2，project_base_commit=caae8067810846f56adebe2af98893f3451bcaae。
+spec_read：spec/agent-defaults.md、history-force-estimation.md、governance.md、git-management.md；experiment-logging.md 的目录约定经前轮读取，本轮由用户明确要求覆盖，未进行训练或变更历史 run。
+新增 unifp/ 入口；计划固定 E1/E2/E3，失败增加本阶段 R。尚未建立执行 run 或启动训练；验证为计划编号与相对链接检查，不运行训练测试。

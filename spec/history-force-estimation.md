@@ -1,7 +1,37 @@
 # UniFP 历史估力与冻结行走策略
 
-版本 v0.1，2026-12-14。用户确认采用 UniFP 历史估计路线，要求保留原步态、清理旧日志及集中 HTML。
+版本 v0.2，2026-12-14。用户确认采用 UniFP 历史估计路线，要求保留原步态、清理旧日志及集中 HTML。
 本主题对后续历史估力实验优先于 force-follow.md 和 closed-loop-iteration.md 的低层微调设置；E01–E07 保持历史身份。
+
+## 新路线目录与阶段重试
+
+用户明确指定新产物根目录为 `logs/rsl_rl/pikachu_v038/unifp/`；旧 interaction-flat 只保留历史对照。
+三个功能阶段固定为 E1 源策略对照、E2 历史估力、E3 闭环校准。E 表示功能阶段，R 表示该阶段的尝试次数；
+修代码、调参数、换采集分布或重训练都只增加当前阶段 R，不递增 E，不续用旧 E08 等编号。
+
+```text
+unifp/
+├── index.html
+├── E1-source-policy/
+│   ├── biped/E1-R1/
+│   └── crawl/E1-R1/
+├── E2-history-force/
+│   ├── biped/E2-R1/
+│   └── crawl/E2-R1/
+└── E3-closed-loop/
+    ├── biped/E3-R1/
+    └── crawl/E3-R1/
+```
+
+- 上图是目标布局，run 仅在实际开始时创建，失败尝试保留。例如 E2-R1 有问题，修正后创建 E2-R2；E2 未通过时停留 E2。
+- 各姿态分别记录通过状态与明确选定的上游 run。只有当前姿态的前一阶段通过，才允许进入下一阶段。
+- E1 对照失败就在 E1 修正并重新对照；E2 数据/估计器失败就在 E2 重采/重训；E3 闭环失败就在 E3 重采/校准和复评。
+- E3 若查明问题属于 E2，退回新 E2-Rn 修复，之后新 E3-Rn 引用新估计器复评；不得修改已完成 run 或自动沿用过期结果。
+- E1/E2 上游结果改变后，依赖旧结果的下游标记为待重新验证。每次尝试记录代码、有效配置、失败原因、改动及选用的上游身份。
+- 32 帧历史估力、原低层冻结及固定验收保持不变。当前 E1 以评估为主，不为增加 R 而训练原低层。
+- 本任务按用户指定采用短 run 名 E1-R1、E1-R2 等；日期与 pilot/full 验证级别进入 config/run.json，不再额外套目录。该命名与目录约定优先于一般 experiment-logging/git-management 的实验编号、日期命名设置；模型晋级仍执行原准入规则。
+- 每次尝试内部沿用 config/、checkpoints/、metrics/、tensorboard/、evaluation/video/、report/figures/、report/html/。HTML 总览置于 unifp/index.html。
+- 后续后台实现必须按本节管理状态和 R 编号；旧 workflow v2 不得充当新路线监督器。本次仅修订计划和建立新入口，尚未实现新训练监督器。
 
 ## 模型与信号
 
